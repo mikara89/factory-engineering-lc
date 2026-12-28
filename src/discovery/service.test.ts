@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
-import { type Analyst, type AnalystInput, modelAnalyst } from "./analyst.js";
+import { type Analyst, type AnalystInput, modelAnalyst, withNotice } from "./analyst.js";
 import { UserError } from "./errors.js";
 import type { Decision, Proposal } from "./rules.js";
 import { openDiscovery } from "./service.js";
@@ -25,13 +25,19 @@ const open = (dir: string, analyst: Analyst) => {
   return d;
 };
 
-const proposal = (over: Partial<Proposal> = {}): Proposal => ({
+const proposal = (over: { summary?: string } = {}): Proposal => ({
   recommendation: "implement",
   summary: "Round totals",
   criteria: ["1.005 rounds to 1.01"],
   openQuestions: [],
   ...over,
 });
+const doNot: Proposal = {
+  recommendation: "do-not-implement",
+  summary: "Covered",
+  missing: [],
+  alternatives: ["Microsoft 365"],
+};
 /** Replies in order. A function can delay or fail. */
 function scripted(...replies: (unknown | (() => unknown))[]) {
   const inputs: AnalystInput[] = [];
@@ -81,8 +87,12 @@ test("a changed proposal is a new version that needs its own approval", async ()
 });
 
 test("the owner can decline with a reason, and declined requirements cannot be exported", async () => {
-  const d = open(newDir(), scripted(proposal({ recommendation: "do-not-implement" })).analyst);
+  const d = open(newDir(), scripted(doNot).analyst);
   const { id } = await d.start("Build a mail client", "owner");
+  const view = attemptView(await d.show(id));
+  assert.match(view, /Alternatives:\n- Microsoft 365/);
+  assert.doesNotMatch(view, /Acceptance criteria|cli\.js approve/);
+  await assert.rejects(d.decide(id, decide("approve", 1)), /no requirements to approve/);
   await assert.rejects(d.decide(id, decide("decline", 1, "")), /needs a comment/);
   const declined = await d.decide(id, decide("decline", 1, "An existing tool covers it"));
   assert.equal(declined.status, "declined");
@@ -168,4 +178,17 @@ test("text from a request or a model cannot control the terminal", async () => {
   const d = open(newDir(), scripted(proposal({ summary: "safe\u001b[2Jtext\u202e" })).analyst);
   const view = attemptView(await d.start("a\u001b]0;title\u0007b", "owner"));
   assert.doesNotMatch(view, /(?!\n)[\p{Cc}\p{Bidi_Control}]/u);
+});
+
+test("the notice appears only when the analyst is called", async () => {
+  let notices = 0;
+  const analyst = withNotice(scripted(proposal(), proposal()).analyst, () => notices++);
+  const d = open(newDir(), analyst);
+  const { id } = await d.start("Totals are wrong", "owner");
+  assert.equal(notices, 1);
+  await assert.rejects(d.decide(id, decide("change", 7)), /current version is 1/);
+  await d.show(id);
+  assert.equal(notices, 1);
+  await d.decide(id, decide("change", 1));
+  assert.equal(notices, 2);
 });

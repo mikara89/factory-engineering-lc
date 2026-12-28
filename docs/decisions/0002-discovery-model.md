@@ -33,6 +33,24 @@ Three calls show that the integration works. They do not measure quality.
 - It also added scope that the request did not state, for example negative amounts and tax. The person who approves must check this.
 - For "do-not-implement", the acceptance criteria describe conditions for a better request, not for software. The required field does not fit this case well.
 
+## Update: separate proposal forms, 28 December 2026
+
+The observations above led to two changes:
+
+- A proposal not to implement now names missing information and alternatives, not acceptance criteria. It cannot be approved, because it has no requirements. The user can decline it, or use `change` to explain why it is needed.
+- The instructions limit criteria to what the request states. Other matters become open questions. Lists have at most five short items.
+
+Four more calls with invented requests gave valid proposals:
+
+| Request | Result | Output tokens before | Output tokens now |
+| --- | --- | --- | --- |
+| Invoice rounding | implement. Negative amounts are now an open question, not a criterion. | 434 | 190 |
+| Faster and nicer | do-not-implement, with four missing items | 346 | 155 |
+| Email client | do-not-implement, with three alternatives | 419 | 196 |
+| `change` with a measurable target for the vague request | implement, version 2 | Not measured | 255 |
+
+The `change` call used an attempt that was saved in the earlier format. Remaining weakness: the model still adds small requirements, for example a recorded measurement method.
+
 ## Data handling
 
 - Third-party reviews state that DeepSeek stores data in China. They disagree about the use of API input for training.
@@ -41,7 +59,7 @@ Three calls show that the integration works. They do not measure quality.
 
 ## Not verified
 
-- Quality over many requests, the `change` step with the real model, and other languages
+- Quality over many requests, repeated `change` steps, and other languages
 - Behavior during a DeepSeek outage. Tests with a local server cover refused calls and unusable output.
 
 ## Alternatives

@@ -33,7 +33,7 @@ describe("command line", { concurrency: 4 }, () => {
     const { factory, attempt } = runner("approve");
     const { id } = await attempt("start", "Totals", "are", "wrong", "--actor", "owner");
     assert.equal((await factory("approve", id)).code, 1);
-    await attempt("change", id, "--version", "1", "--comment", "Name the currency", "--actor", "owner");
+    await attempt("change", id, "Name the currency", "--version", "1", "--actor", "owner");
     assert.match((await factory("approve", id, "--version", "1")).stderr, /current version is 2/);
     const out = join(root, "requirements.md");
     assert.match((await factory("export", id, "--out", out)).stderr, /only approved requirements/);
@@ -92,7 +92,10 @@ describe("command line", { concurrency: 4 }, () => {
   });
 
   test("wrong use gives a short message and code 1", async () => {
-    const { factory } = runner("usage");
+    const { factory, attempt } = runner("usage");
+    const { id } = await attempt("start", "Totals are wrong");
+    assert.match((await factory("change", id, "--version", "1")).stderr, /change needs a comment/);
+    assert.equal((await attempt("show", id)).events.length, 2);
     for (const args of [["fly"], ["show", "nothing"], ["list", "--wrong"], ["start"]]) {
       const { code, stderr } = await factory(...args);
       assert.equal(code, 1, args.join(" "));

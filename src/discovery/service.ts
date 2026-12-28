@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Command } from "@langchain/langgraph";
 import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
 import Database from "better-sqlite3";
+import { ATTEMPT_ID as ID } from "../arguments.js";
 import type { Analyst } from "./analyst.js";
 import { UserError } from "./errors.js";
 import type { Decision } from "./rules.js";
@@ -14,8 +15,6 @@ export interface Attempt extends Pick<State, "request" | "versions" | "events"> 
   id: string;
   status: Status;
 }
-
-const ID = /^[0-9a-f]{8}$/;
 
 export function openDiscovery(dir: string, analyst: Analyst) {
   // Requests can be private. External tracing needs owner approval.
