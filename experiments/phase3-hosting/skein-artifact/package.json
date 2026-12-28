@@ -1,0 +1,18 @@
+{
+  "name": "factory-phase3-skein-artifact",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@langchain/core": "1.5.7",
+    "@langchain/langgraph": "1.8.2",
+    "@langchain/langgraph-checkpoint-postgres": "1.2.0",
+    "@langchain/langgraph-sdk": "1.18.3",
+    "skein-js": "1.0.0-beta.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "picomatch": "^4.0.7",
+    "typescript": "5.9.3"
+  }
+}
