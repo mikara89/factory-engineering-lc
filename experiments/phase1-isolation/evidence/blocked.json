@@ -1,0 +1,77 @@
+{
+  "publishable": false,
+  "blockers": [
+    "1 of 4 verification cases failed"
+  ],
+  "evidence": {
+    "attempt": "demo-blocked",
+    "baseCommit": "b4141ddb58c94652af2905e03e3bb7d23b0c0a4b",
+    "coding": {
+      "attempt": "demo-blocked",
+      "role": "coding",
+      "containerId": "543b7bb2eddc761a25621b91e3f006d924b030638ddaa24465ebaf23cd5fcda8",
+      "imageId": "98f9bb5782a822b7a796239bc6f7d3d649566e92eaa07bdd0ba0abbd7539b634",
+      "network": "none",
+      "readOnlyRoot": true,
+      "capabilities": [],
+      "noNewPrivileges": true,
+      "user": "1000:1000",
+      "mounts": [],
+      "memoryBytes": 268435456,
+      "pidsLimit": 64,
+      "startedAt": "2026-12-28T21:18:40.911022849+01:00",
+      "finishedAt": "2026-12-28T21:18:40.977671801+01:00",
+      "exitCode": 0,
+      "outOfMemory": false,
+      "timedOut": false
+    },
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex b9d64f8..aac78c1 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1 +1 @@\n-export const round = (x) => Math.trunc(x * 100) / 100;\n+export const round = (x) => Math.ceil(x * 100) / 100;\n",
+    "verification": {
+      "attempt": "demo-blocked",
+      "role": "verification",
+      "containerId": "236e7c11083c2cbd23249ba12077def0af7efae476358315b0bbfeecc6c4c5b0",
+      "imageId": "98f9bb5782a822b7a796239bc6f7d3d649566e92eaa07bdd0ba0abbd7539b634",
+      "network": "none",
+      "readOnlyRoot": true,
+      "capabilities": [],
+      "noNewPrivileges": true,
+      "user": "1000:1000",
+      "mounts": [],
+      "memoryBytes": 268435456,
+      "pidsLimit": 64,
+      "startedAt": "2026-12-28T21:18:43.361241436+01:00",
+      "finishedAt": "2026-12-28T21:18:43.401671901+01:00",
+      "exitCode": 0,
+      "outOfMemory": false,
+      "timedOut": false
+    },
+    "verifiedDiff": "129aeefa7b335a1a1ea8a5b972f85393e37280a083a65afd7e3a15144ca4bbc0",
+    "verificationInputs": "f8ae4342f22ade30d494074f5b37c44f6210041b1c6faa8d3f862fe2f4582750",
+    "cases": [
+      {
+        "input": 1.005,
+        "expected": 1.01,
+        "actual": 1.01,
+        "pass": true
+      },
+      {
+        "input": 2.344,
+        "expected": 2.34,
+        "actual": 2.35,
+        "pass": false
+      },
+      {
+        "input": 2.349,
+        "expected": 2.35,
+        "actual": 2.35,
+        "pass": true
+      },
+      {
+        "input": 0,
+        "expected": 0,
+        "actual": 0,
+        "pass": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "factory-phase1-isolation-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test \"dist/*.test.js\"",
+    "evidence": "node dist/demo.js"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "typescript": "7.1.2"
+  }
+}
