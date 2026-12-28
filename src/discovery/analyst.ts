@@ -3,7 +3,11 @@ import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages
 import { fakeModel } from "@langchain/core/testing";
 import type { Proposal, Usage } from "./rules.js";
 
-export interface AnalystInput { request: string; previous?: Proposal; comments: string[] }
+export interface AnalystInput {
+  request: string;
+  previous?: Proposal;
+  comments: string[];
+}
 /** `output` is untrusted. The workflow validates it. */
 export interface Analyst {
   name: string;
@@ -29,18 +33,29 @@ export function modelAnalyst(name: string, model: BaseChatModel): Analyst {
     },
   };
 }
-const parse = (text: string): unknown => { try { return JSON.parse(text); } catch { return undefined; } };
+const parse = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
 
 /** Placeholder until the owner selects a provider. It repeats the request in the right form and analyses nothing. */
 export function placeholderAnalyst(): Analyst {
   const model = fakeModel().respond((messages) => {
     const { request, comments } = JSON.parse(String(messages.at(-1)?.content)) as AnalystInput;
-    return new AIMessage(JSON.stringify({
-      recommendation: "implement",
-      summary: request,
-      criteria: [`The result satisfies the request: ${request}`, ...comments.map((c) => `The result respects the comment: ${c}`)],
-      openQuestions: ["Which behavior shows that the request is satisfied?"],
-    } satisfies Proposal));
+    return new AIMessage(
+      JSON.stringify({
+        recommendation: "implement",
+        summary: request,
+        criteria: [
+          `The result satisfies the request: ${request}`,
+          ...comments.map((c) => `The result respects the comment: ${c}`),
+        ],
+        openQuestions: ["Which behavior shows that the request is satisfied?"],
+      } satisfies Proposal),
+    );
   });
   return modelAnalyst("placeholder (no real analysis)", model);
 }

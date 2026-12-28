@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { ChatDeepSeek } from "@langchain/deepseek";
-import { modelAnalyst, type Analyst } from "./analyst.js";
+import { type Analyst, modelAnalyst } from "./analyst.js";
 import { UserError } from "./errors.js";
 
 export const MODEL = "deepseek-flash";
@@ -12,7 +12,9 @@ export function readKey(file: string | undefined): string {
   if (!file) throw new UserError("set FACTORY_DEEPSEEK_KEY_FILE to the path of the file with the DeepSeek API key");
   let key: string;
   try {
-    key = readFileSync(file, "utf8").replace(/^\uFEFF/, "").trim();
+    key = readFileSync(file, "utf8")
+      .replace(/^\uFEFF/, "")
+      .trim();
   } catch {
     throw new UserError(`cannot read the DeepSeek key file: ${file}`);
   }
@@ -21,11 +23,18 @@ export function readKey(file: string | undefined): string {
 }
 
 export function deepseekAnalyst(apiKey: string, baseURL?: string): Analyst {
-  const analyst = modelAnalyst(MODEL, new ChatDeepSeek({
-    apiKey, model: MODEL, maxTokens: MAX_OUTPUT_TOKENS, timeout: 60_000, maxRetries: 1,
-    modelKwargs: { response_format: { type: "json_object" }, thinking: { type: "disabled" } },
-    ...(baseURL && { configuration: { baseURL } }),
-  }));
+  const analyst = modelAnalyst(
+    MODEL,
+    new ChatDeepSeek({
+      apiKey,
+      model: MODEL,
+      maxTokens: MAX_OUTPUT_TOKENS,
+      timeout: 60_000,
+      maxRetries: 1,
+      modelKwargs: { response_format: { type: "json_object" }, thinking: { type: "disabled" } },
+      ...(baseURL && { configuration: { baseURL } }),
+    }),
+  );
   return {
     name: analyst.name,
     async propose(input) {

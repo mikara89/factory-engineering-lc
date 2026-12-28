@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { type TestContext, test } from "node:test";
 import { deepseekAnalyst, readKey } from "./deepseek.js";
 import { proposalSchema } from "./rules.js";
 
@@ -21,11 +21,17 @@ async function server(t: TestContext, status: number, body: unknown) {
     response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   });
   await new Promise<void>((resolve) => s.listen(0, "127.0.0.1", resolve));
-  t.after(() => { s.closeAllConnections(); s.close(); });
+  t.after(() => {
+    s.closeAllConnections();
+    s.close();
+  });
   return { requests, analyst: deepseekAnalyst(KEY, `http://127.0.0.1:${(s.address() as AddressInfo).port}`) };
 }
 const completion = (content: string) => ({
-  id: "1", object: "chat.completion", created: 0, model: "deepseek-flash",
+  id: "1",
+  object: "chat.completion",
+  created: 0,
+  model: "deepseek-flash",
   choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content } }],
   usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
 });
@@ -40,14 +46,20 @@ test("a call is limited, asks for JSON, has no tools and reports token use", asy
   const { messages, max_tokens, tools, ...rest } = requests[0]?.body ?? {};
   assert.equal(max_tokens, 4000);
   assert.equal(tools, undefined);
-  assert.deepEqual([rest.model, rest.response_format, rest.thinking], ["deepseek-flash", { type: "json_object" }, { type: "disabled" }]);
+  assert.deepEqual(
+    [rest.model, rest.response_format, rest.thinking],
+    ["deepseek-flash", { type: "json_object" }, { type: "disabled" }],
+  );
   assert.match(JSON.stringify(messages), /Totals are wrong/);
 });
 
 test("blank or cut output is not a proposal", async (t) => {
   for (const content of ["   ", '{"recommendation": "impl']) {
     const { analyst } = await server(t, 200, completion(content));
-    assert.equal(proposalSchema.safeParse((await analyst.propose({ request: "r", comments: [] })).output).success, false);
+    assert.equal(
+      proposalSchema.safeParse((await analyst.propose({ request: "r", comments: [] })).output).success,
+      false,
+    );
   }
 });
 
@@ -67,7 +79,10 @@ test("the key file must exist and hold only a key", (t) => {
   writeFileSync(file, `\uFEFF${KEY}\r\n`);
   assert.equal(readKey(file), KEY);
   writeFileSync(file, "secret text here");
-  assert.throws(() => readKey(file), (e: Error) => /must hold only the key/.test(e.message) && !e.message.includes("secret text"));
+  assert.throws(
+    () => readKey(file),
+    (e: Error) => /must hold only the key/.test(e.message) && !e.message.includes("secret text"),
+  );
   assert.throws(() => readKey(join(dir, "none")), /cannot read/);
   assert.throws(() => readKey(undefined), /FACTORY_DEEPSEEK_KEY_FILE/);
 });

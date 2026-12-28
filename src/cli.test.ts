@@ -13,9 +13,12 @@ const cli = fileURLToPath(new URL("./cli.js", import.meta.url));
 
 function runner(name: string) {
   const env = { ...process.env, FACTORY_ANALYST: "placeholder", FACTORY_DATA: join(root, name) };
-  const run = (args: string[]) => new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-    execFile(process.execPath, args, { env }, (error, stdout, stderr) => resolve({ code: error ? Number(error.code) : 0, stdout, stderr }));
-  });
+  const run = (args: string[]) =>
+    new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
+      execFile(process.execPath, args, { env }, (error, stdout, stderr) =>
+        resolve({ code: error ? Number(error.code) : 0, stdout, stderr }),
+      );
+    });
   const factory = (...args: string[]) => run([cli, ...args]);
   const attempt = async (...args: string[]): Promise<Attempt> => {
     const { code, stdout, stderr } = await factory(...args, "--json");
@@ -44,11 +47,19 @@ describe("command line", { concurrency: 4 }, () => {
   test("work continues after the process is killed during analysis", async () => {
     const { env, factory, attempt } = runner("killed");
     const service = new URL("./discovery/service.js", import.meta.url).href;
-    const child = spawn(process.execPath, ["--input-type=module", "--eval", `
+    const child = spawn(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        `
       import { openDiscovery } from ${JSON.stringify(service)};
       const d = openDiscovery(process.env.FACTORY_DATA, { name: "stuck", propose: () => { console.log("analysing"); return new Promise(() => {}); } });
       setInterval(() => {}, 1000);
-      await d.start("Totals are wrong", "owner");`], { env });
+      await d.start("Totals are wrong", "owner");`,
+      ],
+      { env },
+    );
     await new Promise((resolve) => child.stdout.once("data", resolve));
     const [interrupted] = JSON.parse((await factory("list", "--json")).stdout) as Attempt[];
     assert.equal(interrupted?.status, "interrupted");
@@ -58,7 +69,10 @@ describe("command line", { concurrency: 4 }, () => {
     await closed;
     const resumed = await attempt("continue", interrupted.id);
     assert.equal(resumed.status, "waiting-for-decision");
-    assert.deepEqual(resumed.events.map((e) => e.type), ["requested", "proposed"]);
+    assert.deepEqual(
+      resumed.events.map((e) => e.type),
+      ["requested", "proposed"],
+    );
     assert.deepEqual(await attempt("continue", interrupted.id), resumed);
   });
 
@@ -66,10 +80,14 @@ describe("command line", { concurrency: 4 }, () => {
     const { factory, attempt } = runner("race");
     const { id } = await attempt("start", "Totals are wrong");
     const results = await Promise.all([
-      factory("approve", id, "--version", "1", "--actor", "a"), factory("decline", id, "--version", "1", "--comment", "No", "--actor", "b"),
+      factory("approve", id, "--version", "1", "--actor", "a"),
+      factory("decline", id, "--version", "1", "--comment", "No", "--actor", "b"),
     ]);
     assert.deepEqual(results.map((r) => r.code).sort(), [0, 1]);
-    assert.match(results.find((r) => r.code === 1)?.stderr ?? "", /in use by another process|does not wait for a decision/);
+    assert.match(
+      results.find((r) => r.code === 1)?.stderr ?? "",
+      /in use by another process|does not wait for a decision/,
+    );
     assert.equal((await attempt("show", id)).events.filter((e) => ["approve", "decline"].includes(e.type)).length, 1);
   });
 

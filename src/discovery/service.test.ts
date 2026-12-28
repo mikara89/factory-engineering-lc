@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
-import { modelAnalyst, type Analyst, type AnalystInput } from "./analyst.js";
+import { type Analyst, type AnalystInput, modelAnalyst } from "./analyst.js";
 import { UserError } from "./errors.js";
 import type { Decision, Proposal } from "./rules.js";
 import { openDiscovery } from "./service.js";
@@ -13,23 +13,44 @@ import { attemptView, historyView, requirementsDocument } from "./views.js";
 
 const root = mkdtempSync(join(tmpdir(), "factory-discovery-"));
 const opened: { close(): void }[] = [];
-after(() => { for (const d of opened) d.close(); rmSync(root, { recursive: true, force: true }); });
+after(() => {
+  for (const d of opened) d.close();
+  rmSync(root, { recursive: true, force: true });
+});
 let count = 0;
 const newDir = () => join(root, String(++count));
-const open = (dir: string, analyst: Analyst) => { const d = openDiscovery(dir, analyst); opened.push(d); return d; };
+const open = (dir: string, analyst: Analyst) => {
+  const d = openDiscovery(dir, analyst);
+  opened.push(d);
+  return d;
+};
 
-const proposal = (over: Partial<Proposal> = {}): Proposal => ({ recommendation: "implement", summary: "Round totals", criteria: ["1.005 rounds to 1.01"], openQuestions: [], ...over });
+const proposal = (over: Partial<Proposal> = {}): Proposal => ({
+  recommendation: "implement",
+  summary: "Round totals",
+  criteria: ["1.005 rounds to 1.01"],
+  openQuestions: [],
+  ...over,
+});
 /** Replies in order. A function can delay or fail. */
 function scripted(...replies: (unknown | (() => unknown))[]) {
   const inputs: AnalystInput[] = [];
-  const analyst: Analyst = { name: "test double", async propose(input) {
-    inputs.push(input);
-    const reply = replies.shift();
-    return { output: typeof reply === "function" ? await reply() : reply };
-  } };
+  const analyst: Analyst = {
+    name: "test double",
+    async propose(input) {
+      inputs.push(input);
+      const reply = replies.shift();
+      return { output: typeof reply === "function" ? await reply() : reply };
+    },
+  };
   return { analyst, inputs };
 }
-const decide = (action: Decision["action"], version: number, comment = "Reviewed"): Decision => ({ actor: "owner", action, version, comment });
+const decide = (action: Decision["action"], version: number, comment = "Reviewed"): Decision => ({
+  actor: "owner",
+  action,
+  version,
+  comment,
+});
 const types = (a: { events: { type: string }[] }) => a.events.map((e) => e.type);
 
 test("a changed proposal is a new version that needs its own approval", async () => {
@@ -40,7 +61,11 @@ test("a changed proposal is a new version that needs its own approval", async ()
 
   const changed = await d.decide(id, decide("change", 1, "State the rounding rule"));
   assert.equal(changed.versions.length, 2);
-  assert.deepEqual(inputs[1], { request: "Totals are wrong", previous: proposal(), comments: ["State the rounding rule"] });
+  assert.deepEqual(inputs[1], {
+    request: "Totals are wrong",
+    previous: proposal(),
+    comments: ["State the rounding rule"],
+  });
 
   await assert.rejects(d.decide(id, decide("approve", 1)), /current version is 2/);
   assert.equal((await d.show(id)).status, "waiting-for-decision");
@@ -66,7 +91,16 @@ test("the owner can decline with a reason, and declined requirements cannot be e
 });
 
 test("failed analysis is recorded, never becomes a proposal, and can be tried again", async () => {
-  const d = open(newDir(), scripted("Looks good", () => { throw new Error("provider unavailable"); }, proposal()).analyst);
+  const d = open(
+    newDir(),
+    scripted(
+      "Looks good",
+      () => {
+        throw new Error("provider unavailable");
+      },
+      proposal(),
+    ).analyst,
+  );
   const first = await d.start("Totals are wrong", "owner");
   assert.equal(first.status, "analysis-failed");
   assert.deepEqual(first.versions, []);
@@ -84,7 +118,14 @@ test("one of two simultaneous decisions is recorded", async () => {
   let finish = () => {};
   const started = new Promise<void>((r) => (analysing = r));
   const gate = new Promise<void>((r) => (finish = r));
-  const first = open(dir, scripted(proposal(), async () => { analysing(); await gate; return proposal(); }).analyst);
+  const first = open(
+    dir,
+    scripted(proposal(), async () => {
+      analysing();
+      await gate;
+      return proposal();
+    }).analyst,
+  );
   const second = open(dir, scripted().analyst);
   const { id } = await first.start("Totals are wrong", "owner");
   const change = first.decide(id, decide("change", 1, "Be exact"));
@@ -102,15 +143,21 @@ test("attempts are listed newest first and unknown attempts are refused", async 
   const a = await d.start("First", "owner");
   await new Promise((r) => setTimeout(r, 5));
   const b = await d.start("Second", "owner");
-  assert.deepEqual((await d.list()).map((x) => x.id), [b.id, a.id]);
+  assert.deepEqual(
+    (await d.list()).map((x) => x.id),
+    [b.id, a.id],
+  );
   for (const id of ["00000000", "../../x", ""]) await assert.rejects(d.show(id), UserError);
   await assert.rejects(d.start("  ", "owner"), /empty/);
 });
 
 test("a chat model gives a validated proposal with its token use, without tools", async () => {
-  const model = fakeModel().respond(new AIMessage({
-    content: JSON.stringify(proposal()), usage_metadata: { input_tokens: 12, output_tokens: 34, total_tokens: 46 },
-  }));
+  const model = fakeModel().respond(
+    new AIMessage({
+      content: JSON.stringify(proposal()),
+      usage_metadata: { input_tokens: 12, output_tokens: 34, total_tokens: 46 },
+    }),
+  );
   const d = open(newDir(), modelAnalyst("fake", model));
   const { versions } = await d.start("Totals are wrong", "owner");
   assert.deepEqual(versions[0]?.usage, { inputTokens: 12, outputTokens: 34 });
