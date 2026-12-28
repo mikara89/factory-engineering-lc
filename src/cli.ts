@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { parseArgs } from "node:util";
+import type { Analyst } from "./discovery/analyst.js";
 import type { Decision } from "./discovery/rules.js";
 import { UserError } from "./discovery/errors.js";
 
@@ -18,7 +19,20 @@ const USAGE = `Factory Discovery
   export <id> --out <file>                     Write approved requirements to a new file
 
 Options: --actor <name> (default: your system user), --json
-Data: FACTORY_DATA (default: .factory)`;
+Data: FACTORY_DATA (default: .factory)
+Analyst: FACTORY_ANALYST=placeholder (default) or deepseek
+  deepseek needs FACTORY_DEEPSEEK_KEY_FILE. It sends the request and comments to DeepSeek and costs money.`;
+
+/** The external service is used only when the user selects it. */
+async function selectAnalyst(command: string): Promise<Analyst> {
+  const name = process.env.FACTORY_ANALYST ?? "placeholder";
+  if (name === "placeholder") return (await import("./discovery/analyst.js")).placeholderAnalyst();
+  if (name !== "deepseek") throw new UserError(`unknown FACTORY_ANALYST: ${name}`);
+  const { deepseekAnalyst, readKey } = await import("./discovery/deepseek.js");
+  const analyst = deepseekAnalyst(readKey(process.env.FACTORY_DEEPSEEK_KEY_FILE));
+  if (["start", "change", "continue"].includes(command)) console.error("Using DeepSeek: the request and comments leave this computer. Do not use private data.");
+  return analyst;
+}
 
 const COMMANDS = ["start", "list", "show", "history", "approve", "change", "decline", "continue", "export"];
 
@@ -34,11 +48,11 @@ async function main(): Promise<void> {
   if (!argument && command !== "list") throw new UserError(`${command} needs ${command === "start" ? "a request" : "an attempt id"}`);
 
   // The libraries take most of the start time. Load them only for a valid command.
-  const [{ openDiscovery }, { placeholderAnalyst }, { attemptView, historyView, listView, requirementsDocument }] = await Promise.all([
-    import("./discovery/service.js"), import("./discovery/analyst.js"), import("./discovery/views.js"),
+  const [{ openDiscovery }, analyst, { attemptView, historyView, listView, requirementsDocument }] = await Promise.all([
+    import("./discovery/service.js"), selectAnalyst(command), import("./discovery/views.js"),
   ]);
   const actor = values.actor ?? userInfo().username;
-  const discovery = openDiscovery(process.env.FACTORY_DATA ?? ".factory", placeholderAnalyst());
+  const discovery = openDiscovery(process.env.FACTORY_DATA ?? ".factory", analyst);
   const print = (data: unknown, view: string) => console.log(values.json ? JSON.stringify(data, null, 2) : view);
   try {
     switch (command) {
