@@ -39,6 +39,17 @@ $env:FACTORY_DEEPSEEK_KEY_FILE = "<path to the key file>"
 - Each `start` and `change`, and each retry with `continue`, calls the model and costs money. The app shows token use but does not limit spending. DeepSeek uses a prepaid balance, so the balance is the limit.
 - The setting applies to one terminal. In another terminal, a `change` uses the placeholder. Each version shows its analyst.
 
+### Develop
+
+```text
+npm run check       check format and lint rules
+npm run format      apply format and safe fixes
+npm run typecheck
+npm run build && npm test
+```
+
+GitHub runs the same checks for each pull request, on Linux and Windows.
+
 The app trusts the actor name and the local data files. Use it for one person on one computer. It does not run code or publish anything.
 
 ## Direction

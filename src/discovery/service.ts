@@ -10,7 +10,10 @@ import type { Decision } from "./rules.js";
 import { buildDiscovery, event, type Pause, type State } from "./workflow.js";
 
 export type Status = "interrupted" | "waiting-for-decision" | "analysis-failed" | "approved" | "declined";
-export interface Attempt extends Pick<State, "request" | "versions" | "events"> { id: string; status: Status }
+export interface Attempt extends Pick<State, "request" | "versions" | "events"> {
+  id: string;
+  status: Status;
+}
 
 const ID = /^[0-9a-f]{8}$/;
 
@@ -29,8 +32,16 @@ export function openDiscovery(dir: string, analyst: Analyst) {
     if (!snapshot.createdAt) throw new UserError(`attempt not found: ${id}`);
     const values = snapshot.values as Partial<State>;
     const pause = snapshot.tasks.flatMap((t) => t.interrupts).at(0)?.value as Pause | undefined;
-    const status: Status = values.outcome ?? (pause === undefined ? "interrupted" : pause.kind === "decision" ? "waiting-for-decision" : "analysis-failed");
-    const attempt: Attempt = { id, status, request: values.request ?? "", versions: values.versions ?? [], events: values.events ?? [] };
+    const status: Status =
+      values.outcome ??
+      (pause === undefined ? "interrupted" : pause.kind === "decision" ? "waiting-for-decision" : "analysis-failed");
+    const attempt: Attempt = {
+      id,
+      status,
+      request: values.request ?? "",
+      versions: values.versions ?? [],
+      events: values.events ?? [],
+    };
     return { attempt, pause };
   };
 
@@ -45,7 +56,8 @@ export function openDiscovery(dir: string, analyst: Analyst) {
       try {
         lock.exec("BEGIN EXCLUSIVE");
       } catch (error) {
-        if ((error as { code?: string }).code === "SQLITE_BUSY") throw new UserError(`attempt ${id} is in use by another process`);
+        if ((error as { code?: string }).code === "SQLITE_BUSY")
+          throw new UserError(`attempt ${id} is in use by another process`);
         throw error;
       }
       return await work();
@@ -69,7 +81,8 @@ export function openDiscovery(dir: string, analyst: Analyst) {
       await read(id);
       return exclusive(id, async () => {
         const before = await read(id);
-        if (before.pause?.kind !== "decision") throw new UserError(`attempt ${id} does not wait for a decision: ${before.attempt.status}`);
+        if (before.pause?.kind !== "decision")
+          throw new UserError(`attempt ${id} does not wait for a decision: ${before.attempt.status}`);
         await graph.invoke(new Command({ resume: decision }), config(id));
         const { attempt } = await read(id);
         const last = attempt.events.at(-1);
@@ -96,6 +109,8 @@ export function openDiscovery(dir: string, analyst: Analyst) {
       const time = (a: Attempt) => a.events.at(0)?.at ?? "";
       return attempts.sort((a, b) => time(b).localeCompare(time(a)));
     },
-    close: () => { saver.db.close(); },
+    close: () => {
+      saver.db.close();
+    },
   };
 }

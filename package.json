@@ -7,6 +7,8 @@
     "factory": "dist/cli.js"
   },
   "scripts": {
+    "check": "biome check --error-on-warnings",
+    "format": "biome check --write",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "test": "node --test \"dist/**/*.test.js\"",
@@ -21,6 +23,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.12.4",
     "typescript": "7.1.2"

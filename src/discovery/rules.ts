@@ -52,8 +52,12 @@ export function checkDecision(input: unknown, currentVersion: number): DecisionC
   const decision = parsed.data;
   if (decision.actor.toLowerCase() === ANALYST) return { ok: false, why: "an agent cannot decide on requirements" };
   if (decision.version !== currentVersion) {
-    return { ok: false, why: `the decision is for version ${decision.version}, but the current version is ${currentVersion}` };
+    return {
+      ok: false,
+      why: `the decision is for version ${decision.version}, but the current version is ${currentVersion}`,
+    };
   }
-  if (decision.action !== "approve" && decision.comment === "") return { ok: false, why: `${decision.action} needs a comment` };
+  if (decision.action !== "approve" && decision.comment === "")
+    return { ok: false, why: `${decision.action} needs a comment` };
   return { ok: true, decision };
 }

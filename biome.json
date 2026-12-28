@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["src/**", "*.json", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120, "lineEnding": "lf" },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "nursery": { "noFloatingPromises": "error" }
+    }
+  }
+}
