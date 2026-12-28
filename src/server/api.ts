@@ -9,13 +9,15 @@ declare module "fastify" {
   }
 }
 
-const text = (maxLength: number) => ({ type: "string", minLength: 1, maxLength, pattern: "\\S" });
-const params = { type: "object", properties: { id: { type: "string", format: "uuid" } } };
+// PostgreSQL cannot save the character U+0000.
+const text = (maxLength: number) => ({ type: "string", maxLength, pattern: "^[^\\u0000]*$" });
+const UUID = "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$";
+const params = { type: "object", properties: { id: { type: "string", pattern: UUID } } };
 const requestBody = {
   type: "object",
   additionalProperties: false,
   required: ["request"],
-  properties: { request: text(20_000) },
+  properties: { request: { allOf: [text(20_000), { pattern: "\\S" }] } },
 };
 const decisionBody = {
   type: "object",
@@ -24,7 +26,7 @@ const decisionBody = {
   properties: {
     action: { enum: ["approve", "change", "decline"] },
     version: { type: "integer", minimum: 1 },
-    comment: { type: "string", maxLength: 5_000, default: "" },
+    comment: { ...text(5_000), default: "" },
   },
 };
 type ById = { Params: { id: string } };

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { Attempt } from "../discovery/attempt.js";
 import { checkDecision, type Decision } from "../discovery/rules.js";
-import type { Item, StoredDecision } from "./database.js";
+import type { Item } from "./database.js";
 import type { Engine } from "./engine.js";
 
 export class NotFound extends Error {}
@@ -17,11 +17,11 @@ export interface ItemView extends Omit<Attempt, "status"> {
   problem?: string;
 }
 
-function statusOf(item: Item, attempt: Attempt | undefined, decided: StoredDecision | undefined): ItemStatus {
+function statusOf(item: Item, attempt: Attempt | undefined): ItemStatus {
   if (item.cancelled_at) return "cancelled";
-  if (!attempt || attempt.status === "interrupted") return item.failed ? "failed" : "working";
-  // The decision is saved, and a worker will apply it.
-  if (attempt.status === "waiting-for-decision" && decided) return item.failed ? "failed" : "working";
+  if (item.work === "pending") return "working";
+  if (!attempt || attempt.status === "interrupted") return "failed";
+  if (item.work === "failed" && attempt.status !== "analysis-failed") return "failed";
   return attempt.status;
 }
 
@@ -29,14 +29,14 @@ export function openItems(engine: Engine) {
   const { db } = engine;
   const view = async (item: Item): Promise<ItemView> => {
     const attempt = (await engine.read(item.id))?.attempt;
-    const status = statusOf(item, attempt, await db.decision(item.id, attempt?.versions.length ?? 0));
+    const status = statusOf(item, attempt);
     return {
       id: item.id,
       status,
       request: item.request,
       createdAt: item.created_at,
       ...(item.cancelled_at && { cancelledAt: item.cancelled_at }),
-      ...(status === "failed" && item.failed && { problem: item.failed }),
+      ...(status === "failed" && item.problem && { problem: item.problem }),
       versions: attempt?.versions ?? [],
       events: attempt?.events ?? [],
     };
@@ -48,17 +48,24 @@ export function openItems(engine: Engine) {
     if (!rows[0]) throw new NotFound("item not found");
     return rows[0];
   };
+  // The database accepts several spellings of an id. The saved work does not, so only the saved id is used.
   /** The row lock puts decisions, cancel and retry of one item in order. */
   const change = async (user: string, id: string, work: (client: pg.PoolClient, item: Item) => Promise<void>) => {
     await db.transaction(async (client) => work(client, await own(client, user, id, "FOR UPDATE")));
     return view(await own(db.pool, user, id));
   };
 
+  /** One job for each item: call this only under the row lock, and never for pending work. */
+  const request = async (client: pg.PoolClient, item: Item) => {
+    await client.query("UPDATE factory.items SET work = 'pending', problem = NULL WHERE id = $1", [item.id]);
+    await engine.enqueue(client, { item: item.id });
+  };
+
   return {
-    async create(user: string, request: string): Promise<ItemView> {
+    async create(user: string, text: string): Promise<ItemView> {
       const id = randomUUID();
       await db.transaction(async (client) => {
-        await client.query("INSERT INTO factory.items (id, owner, request) VALUES ($1, $2, $3)", [id, user, request]);
+        await client.query("INSERT INTO factory.items (id, owner, request) VALUES ($1, $2, $3)", [id, user, text]);
         await engine.enqueue(client, { item: id });
       });
       return view(await own(db.pool, user, id));
@@ -75,7 +82,8 @@ export function openItems(engine: Engine) {
     decide: (user: string, id: string, input: Omit<Decision, "actor">) =>
       change(user, id, async (client, item) => {
         if (item.cancelled_at) throw new Conflict("the item is cancelled");
-        const current = await engine.read(id);
+        if (item.work === "pending") throw new Conflict("Factory works on the item. Try again later");
+        const current = await engine.read(item.id);
         const version = current?.attempt.versions.at(-1);
         if (current?.pause?.kind !== "decision" || !version)
           throw new Conflict("the item does not wait for a decision");
@@ -84,32 +92,31 @@ export function openItems(engine: Engine) {
         const { action, actor, comment } = check.decision;
         const { rowCount } = await client.query(
           "INSERT INTO factory.decisions (item, version, action, actor, comment) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING",
-          [id, version.version, action, actor, comment],
+          [item.id, version.version, action, actor, comment],
         );
         if (rowCount === 0) throw new Conflict(`version ${version.version} already has a decision`);
-        await engine.enqueue(client, { item: id });
+        await request(client, item);
       }),
 
     cancel: (user: string, id: string) =>
       change(user, id, async (client, item) => {
         if (item.cancelled_at) return;
-        const attempt = (await engine.read(id))?.attempt;
-        const decided = await db.decision(id, attempt?.versions.length ?? 0);
+        const attempt = (await engine.read(item.id))?.attempt;
+        const decided = await db.decision(item.id, attempt?.versions.length ?? 0);
         if (
           attempt?.status === "approved" ||
           attempt?.status === "declined" ||
           (decided && decided.action !== "change")
         )
           throw new Conflict("the item already has a final decision");
-        await client.query("UPDATE factory.items SET cancelled_at = now() WHERE id = $1", [id]);
+        await client.query("UPDATE factory.items SET cancelled_at = now() WHERE id = $1", [item.id]);
       }),
 
     retry: (user: string, id: string) =>
       change(user, id, async (client, item) => {
         const { status } = await view(item);
         if (status !== "failed" && status !== "analysis-failed") throw new Conflict(`nothing to retry: ${status}`);
-        await client.query("UPDATE factory.items SET failed = NULL WHERE id = $1", [id]);
-        await engine.enqueue(client, { item: id, retry: true });
+        await request(client, item);
       }),
   };
 }

@@ -32,6 +32,8 @@ interface Running {
   child: ChildProcess;
   address: string;
   kill(): Promise<void>;
+  /** An orderly stop, as with SIGTERM. */
+  stop(): Promise<void>;
 }
 const running = new Set<Running>();
 async function run(role: string, database: string): Promise<Running> {
@@ -44,6 +46,7 @@ async function run(role: string, database: string): Promise<Running> {
       FACTORY_PORT: "0",
     },
     windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
   let output = "";
@@ -53,8 +56,8 @@ async function run(role: string, database: string): Promise<Running> {
       const ready = /ready \w+ ?(\S*)/.exec(output);
       if (ready) resolve(ready[1] ?? "");
     };
-    child.stdout.on("data", read);
-    child.stderr.on("data", read);
+    child.stdout?.on("data", read);
+    child.stderr?.on("data", read);
     closed.then(
       () => reject(new Error(`stopped before it was ready:\n${output}`)),
       () => {},
@@ -68,6 +71,11 @@ async function run(role: string, database: string): Promise<Running> {
       child.kill("SIGKILL");
       await closed;
     },
+    async stop() {
+      running.delete(process_);
+      child.send("stop");
+      await closed;
+    },
   };
   running.add(process_);
   return process_;
@@ -77,6 +85,31 @@ async function admin(sql: string, name = "postgres"): Promise<void> {
   const client = new pg.Client({ connectionString: `${SERVER}/${name}` });
   await client.connect();
   await client.query(sql).finally(() => client.end());
+}
+
+/** Holds the row of an item until both requests wait for it, so that they always compete. */
+async function whileItemIsLocked<T>(
+  database: string,
+  id: string,
+  start: () => [Promise<T>, Promise<T>],
+): Promise<[T, T]> {
+  const holder = new pg.Client({ connectionString: `${SERVER}/${database}` });
+  const observer = new pg.Client({ connectionString: `${SERVER}/${database}` });
+  await Promise.all([holder.connect(), observer.connect()]);
+  try {
+    await holder.query("BEGIN");
+    await holder.query("SELECT 1 FROM factory.items WHERE id = $1 FOR UPDATE", [id]);
+    const answers = Promise.all(start());
+    const waiting = "SELECT 1 FROM pg_stat_activity WHERE datname = $1 AND wait_event_type = 'Lock'";
+    for (let i = 0; (await observer.query(waiting, [database])).rowCount !== 2; i++) {
+      assert.ok(i < 100, "the two requests did not compete");
+      await sleep(50);
+    }
+    await holder.query("COMMIT");
+    return await answers;
+  } finally {
+    await Promise.all([holder.end(), observer.end()]);
+  }
 }
 
 /** One API and its users. `address` can change when the API is restarted. */
@@ -279,6 +312,85 @@ describe("server", { skip }, () => {
     assert.equal((await c.call("ana", "POST", `/items/${long.id}/retry`)).status, 202);
     await c.reaches(long.id, "waiting-for-decision");
     assert.equal(calls(long.request).length, 4);
+  });
+
+  test("the spelling of an item id does not change the rules", async () => {
+    const { id, request } = await c.create();
+    await c.reaches(id, "waiting-for-decision");
+    const upper = id.toUpperCase();
+    assert.equal((await c.call("ana", "POST", `/items/${upper}/retry`)).status, 409);
+    assert.equal((await c.decide(upper, "approve", 1)).status, 202);
+    await c.reaches(id, "approved");
+    assert.equal((await c.call("ana", "POST", `/items/${upper}/cancel`)).status, 409);
+    assert.equal((await c.call("ana", "GET", `/items/${upper}`)).body.id, id);
+    assert.equal(calls(request).length, 1);
+    assert.equal((await c.call("ana", "GET", `/items/urn:uuid:${id}`)).status, 400);
+  });
+
+  test("text that the database cannot save is refused", async () => {
+    assert.equal((await c.call("ana", "POST", "/items", { request: "a\u0000b" })).status, 400);
+    const { id } = await c.create();
+    await c.reaches(id, "waiting-for-decision");
+    assert.equal((await c.decide(id, "decline", 1, "a\u0000b")).status, 400);
+  });
+
+  test("many retries at the same time start the work once", { timeout: 60_000 }, async () => {
+    const { id, request } = await c.create("fail=3");
+    const seen = new Set<string>();
+    for (let i = 0; i < 300 && calls(request).length < 3; i++) {
+      const { status } = await c.view(id);
+      if (calls(request).length < 3) seen.add(status);
+      await sleep(100);
+    }
+    assert.deepEqual([...seen], ["working"], "the failure was shown while attempts were left");
+    await c.reaches(id, "analysis-failed");
+    const answers = await Promise.all(Array.from({ length: 10 }, () => c.call("ana", "POST", `/items/${id}/retry`)));
+    assert.equal(answers.filter((a) => a.status === 202).length, 1);
+    await c.reaches(id, "waiting-for-decision");
+    await sleep(3000);
+    assert.equal(calls(request).length, 4);
+  });
+
+  test("only one of cancel and approve succeeds", { timeout: 60_000 }, async () => {
+    for (let round = 0; round < 3; round++) {
+      const { id } = await c.create();
+      await c.reaches(id, "waiting-for-decision");
+      const [cancelled, approved] = await whileItemIsLocked(database, id, () => [
+        c.call("ana", "POST", `/items/${id}/cancel`),
+        c.decide(id, "approve", 1),
+      ]);
+      assert.deepEqual([cancelled.status, approved.status].sort(), cancelled.status === 200 ? [200, 409] : [202, 409]);
+      await c.reaches(id, cancelled.status === 200 ? "cancelled" : "approved");
+    }
+  });
+
+  test("the service continues after the loss of all database connections", { timeout: 60_000 }, async () => {
+    const { id, request } = await c.create("slow=2000");
+    const waiting = await c.create();
+    await c.reaches(waiting.id, "waiting-for-decision");
+    await analysing(request);
+    const decisions = Promise.allSettled(Array.from({ length: 10 }, () => c.decide(waiting.id, "approve", 1)));
+    for (let i = 0; i < 20; i++) {
+      await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${database}'`);
+      await sleep(20);
+    }
+    await decisions;
+    for (const { child } of running) assert.equal(child.exitCode, null, "a process stopped");
+    await c.reaches(id, "waiting-for-decision", 40);
+    if ((await c.view(waiting.id)).status === "waiting-for-decision") await c.decide(waiting.id, "approve", 1);
+    await c.reaches(waiting.id, "approved");
+  });
+
+  test("an orderly stop finishes the running analysis", { timeout: 60_000 }, async () => {
+    const { id, request } = await c.create("slow=12000");
+    await analysing(request);
+    const pid = calls(request)[0] ?? 0;
+    const worker = workers.get(pid);
+    workers.delete(pid);
+    await worker?.stop();
+    await c.reaches(id, "waiting-for-decision", 5);
+    assert.equal(calls(request).length, 1);
+    await startWorker();
   });
 
   test("a technical failure is shown after three attempts, then the user can retry", { timeout: 60_000 }, async () => {

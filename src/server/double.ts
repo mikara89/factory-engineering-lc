@@ -21,4 +21,9 @@ const analyst: Analyst = {
     return { output: { recommendation: "implement", summary, criteria: ["Done"], openQuestions: [] } };
   },
 };
-await serve(process.argv[2] ?? "all", analyst);
+// Windows cannot send SIGTERM to a process, so the test asks for it with a message.
+process.once("message", () => {
+  process.disconnect();
+  process.emit("SIGTERM");
+});
+await serve(process.argv[2] ?? "all", async () => analyst);
