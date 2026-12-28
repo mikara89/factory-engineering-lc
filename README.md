@@ -6,7 +6,7 @@ This is a new implementation with TypeScript 7 as the target and the LangChain e
 
 ## Current status
 
-Phase 2: Discovery. The first slice is a command-line app that takes a request to approved requirements, or to a decision not to implement. By default it uses a placeholder instead of a real model, so its proposals contain no real analysis. See the [experiments](experiments/) for the Phase 1 results.
+Phase 3: Delivery, first service slice. Discovery takes a request to approved requirements, or to a decision not to implement. One person can use it as a command-line app. Several users can use it through an API on one computer. By default Factory uses a placeholder instead of a real model, so its proposals contain no real analysis. See the [experiments](experiments/) for the Phase 1 results.
 
 ## Use the Discovery app
 
@@ -39,7 +39,38 @@ $env:FACTORY_DEEPSEEK_KEY_FILE = "<path to the key file>"
 - Each `start` and `change`, and each retry with `continue`, calls the model and costs money. The app shows token use but does not limit spending. DeepSeek uses a prepaid balance, so the balance is the limit.
 - The setting applies to one terminal. In another terminal, a `change` uses the placeholder. Each version shows its analyst.
 
-### Develop
+## Use the Discovery service
+
+The service stores everything in PostgreSQL. It accepts connections from the same computer only, because sign-in is for tests. Use test requests only.
+
+Start PostgreSQL 17, for example with Podman. Then set the variables in PowerShell and start the service. Each user needs a token with at least 16 characters:
+
+```powershell
+podman run -d --name factory-pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=<password> docker.io/library/postgres:17-alpine
+$env:FACTORY_DATABASE_URL = "postgres://postgres:<password>@127.0.0.1:5432/postgres"
+$env:FACTORY_TEST_USERS = "ana:<token>,ben:<token>"
+node dist/server/main.js
+```
+
+`node dist/server/main.js api` and `node dist/server/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000.
+
+| Request | Result |
+| --- | --- |
+| `POST /items` with `request` | Creates an item. The analysis runs in the background. |
+| `GET /items`, `GET /items/<id>` | Newest 50 items, or one item with its versions and history |
+| `POST /items/<id>/decisions` with `action`, `version`, `comment` | `approve`, `change` or `decline` one version |
+| `POST /items/<id>/cancel` | Cancels an item that has no final decision |
+| `POST /items/<id>/retry` | Tries failed work again |
+| `GET /items/<id>/requirements` | Approved requirements as Markdown |
+| `GET /health` | Checks the database. Needs no sign-in. |
+
+Each request needs the header `Authorization: Bearer <token>`. The user of the token is recorded as the person who decided. A user can reach only their own items.
+
+A failed analysis is tried at most three times. With DeepSeek, each try can cost money.
+
+To save everything, make a backup of the complete database with `pg_dump`. A restored backup continues waiting and unfinished items.
+
+## Develop
 
 ```text
 npm run check       check format and lint rules
@@ -48,9 +79,16 @@ npm run typecheck
 npm run build && npm test
 ```
 
-GitHub runs the same checks for each pull request, on Linux and Windows.
+The server tests need PostgreSQL. Without these variables they are skipped:
 
-The app trusts the actor name and the local data files. Use it for one person on one computer. It does not run code or publish anything.
+```powershell
+$env:FACTORY_TEST_DATABASE_URL = "postgres://postgres:<password>@127.0.0.1:5432"
+$env:FACTORY_TEST_DATABASE_TOOLS = "podman exec -i factory-pg"
+```
+
+GitHub runs the same checks for each pull request, on Linux and Windows. The server tests run on Linux.
+
+The command-line app trusts the actor name and the local data files. Use it for one person on one computer. Factory does not run code or publish anything yet.
 
 ## Direction
 
