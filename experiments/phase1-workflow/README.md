@@ -88,7 +88,7 @@ Source: [LangGraph checkpointers](https://docs.langchain.com/oss/javascript/lang
 - **Real remote.** The remote is a local file. Lookup delay and partial failure of a repository host are not tested.
 - **Other crash points.** Only crashes in the publish step are tested, not power loss or database corruption.
 - **Upgrades.** Resuming an attempt after a change to the workflow or library version is not tested.
-- **Linux.** Only Windows is tested.
+- **Linux.** The tests also pass in a `node:24-slim` container (Node.js 24.24.0). Native Linux and CI are not tested.
 
 ## Recommendation for issue #9
 
