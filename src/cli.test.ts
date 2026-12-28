@@ -12,7 +12,7 @@ after(() => rmSync(root, { recursive: true, force: true }));
 const cli = fileURLToPath(new URL("./cli.js", import.meta.url));
 
 function runner(name: string) {
-  const env = { ...process.env, FACTORY_DATA: join(root, name) };
+  const env = { ...process.env, FACTORY_ANALYST: "placeholder", FACTORY_DATA: join(root, name) };
   const run = (args: string[]) => new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
     execFile(process.execPath, args, { env }, (error, stdout, stderr) => resolve({ code: error ? Number(error.code) : 0, stdout, stderr }));
   });

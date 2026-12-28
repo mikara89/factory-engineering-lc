@@ -6,7 +6,7 @@ This is a new implementation with TypeScript 7 as the target and the LangChain e
 
 ## Current status
 
-Phase 2: Discovery. The first slice is a command-line app that takes a request to approved requirements, or to a decision not to implement. It uses a placeholder instead of a real model, so its proposals contain no real analysis. See the [experiments](experiments/) for the Phase 1 results.
+Phase 2: Discovery. The first slice is a command-line app that takes a request to approved requirements, or to a decision not to implement. By default it uses a placeholder instead of a real model, so its proposals contain no real analysis. See the [experiments](experiments/) for the Phase 1 results.
 
 ## Use the Discovery app
 
@@ -25,6 +25,19 @@ node dist/cli.js export <id> --out requirements.md
 ```
 
 Run `node dist/cli.js` for all commands. Data is stored in `.factory/` in the current directory. Set `FACTORY_DATA` to use another directory.
+
+### Use DeepSeek
+
+DeepSeek is off by default. To use it, save the API key in a file outside the repository. The file must hold only the key. Then set two variables in PowerShell:
+
+```powershell
+$env:FACTORY_ANALYST = "deepseek"
+$env:FACTORY_DEEPSEEK_KEY_FILE = "<path to the key file>"
+```
+
+- Use test requests only. The request, the previous proposal and the comments are sent to DeepSeek. Its data handling is not yet approved for private or client data.
+- Each `start` and `change`, and each retry with `continue`, calls the model and costs money. The app shows token use but does not limit spending. DeepSeek uses a prepaid balance, so the balance is the limit.
+- The setting applies to one terminal. In another terminal, a `change` uses the placeholder. Each version shows its analyst.
 
 The app trusts the actor name and the local data files. Use it for one person on one computer. It does not run code or publish anything.
 
