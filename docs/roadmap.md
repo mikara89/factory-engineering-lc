@@ -26,3 +26,5 @@ Close a phase only when its completion condition is supported by evidence and ac
 Begin after foundation review. Test technology compatibility, reusable agent execution, workflow state, recovery, isolation and verification boundaries. Document what the selected stack can replace, what remains custom and the reasons for the choice.
 
 Do not defer required safeguards until Phase 6. Implement the necessary safety boundaries when the relevant capability first runs.
+
+Decisions: [0001 — Minimum technology stack and first Discovery slice](decisions/0001-minimum-stack.md).
