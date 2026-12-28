@@ -1,0 +1,4 @@
+{
+  "graphs": { "factory": "../../src/skein/graph.ts:graph" },
+  "auth": { "path": "../../src/skein/auth.ts:documented", "disable_studio_auth": true }
+}

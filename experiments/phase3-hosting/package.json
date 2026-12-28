@@ -1,0 +1,29 @@
+{
+  "name": "factory-phase3-hosting-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "build:skein": "cd skein-artifact/strict && node ../node_modules/skein-js/dist/index.js build --artifact-only && cd ../documented && node ../node_modules/skein-js/dist/index.js build --artifact-only",
+    "test:simple": "node --test dist/simple/simple.test.js dist/shared/copy.test.js",
+    "test:dbos": "node --test dist/dbos/dbos.test.js",
+    "test:skein": "node --test dist/skein/skein.test.js",
+    "test:skein-access": "node --test dist/skein/access.test.js"
+  },
+  "dependencies": {
+    "@dbos-inc/dbos-sdk": "5.9.0",
+    "@langchain/core": "1.5.7",
+    "@langchain/langgraph": "1.8.2",
+    "@langchain/langgraph-checkpoint-postgres": "1.2.0",
+    "@langchain/langgraph-sdk": "1.18.3",
+    "pg": "8.23.1",
+    "pg-boss": "12.43.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "@types/pg": "^8.0.0",
+    "typescript": "7.1.2"
+  }
+}
