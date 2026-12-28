@@ -6,7 +6,7 @@ This is a new implementation with TypeScript 7 as the target and the LangChain e
 
 ## Current status
 
-Phase 0: project foundation. No working application exists yet.
+Phase 1: technology validation. No working application exists yet. See the [experiments](experiments/).
 
 ## Direction
 

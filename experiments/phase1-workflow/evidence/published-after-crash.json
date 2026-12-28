@@ -1,0 +1,260 @@
+{
+  "inputs": {
+    "request": "Totals are rounded incorrectly",
+    "scenario": {},
+    "authority": {
+      "owner": [
+        "implementation",
+        "publication"
+      ],
+      "requirements-owner": [
+        "implementation"
+      ]
+    },
+    "processes": [
+      "start",
+      "submit implementation approval",
+      "submit unauthorized publication approval (coder)",
+      "submit publication approval, crash after remote create",
+      "recover"
+    ]
+  },
+  "result": {
+    "request": "Totals are rounded incorrectly",
+    "requirements": {
+      "recommendation": "implement",
+      "summary": "Round totals half up",
+      "criteria": [
+        "1.005 rounds to 1.01"
+      ]
+    },
+    "candidate": {
+      "diff": "- trunc(total)\n+ roundHalfUp(total)"
+    },
+    "testRun": {
+      "subject": "0501f3aebdc7502c4493338a709f25a23363ef2a4243d6a6e8a630c952c51a58",
+      "exitCode": 0
+    },
+    "qa": {
+      "outcome": "pass",
+      "checkedCriteria": [
+        "1.005 rounds to 1.01"
+      ]
+    },
+    "verdict": {
+      "verdict": "ready",
+      "reason": "Based on the supplied evidence"
+    },
+    "approvals": [
+      {
+        "kind": "implementation",
+        "actor": "owner",
+        "decision": "approve",
+        "subject": "1199b63514bdd61f3415cc960187b86ab83d933271fadc3a3d6892ec7703177b",
+        "reason": "Reviewed"
+      },
+      {
+        "kind": "publication",
+        "actor": "owner",
+        "decision": "approve",
+        "subject": "e09a9437bb4b580c1047dbd0e5127af14793ea4eac98625c9e96407a8a26f931",
+        "reason": "Reviewed"
+      }
+    ],
+    "outcome": "published",
+    "publication": "draft-1",
+    "events": [
+      {
+        "type": "requirements.proposed",
+        "detail": "implement"
+      },
+      {
+        "type": "implementation.approve",
+        "detail": "owner: Reviewed"
+      },
+      {
+        "type": "candidate.recorded"
+      },
+      {
+        "type": "test-run.recorded"
+      },
+      {
+        "type": "qa.recorded"
+      },
+      {
+        "type": "verdict.recorded"
+      },
+      {
+        "type": "evidence.complete"
+      },
+      {
+        "type": "publication.approval-rejected",
+        "detail": "coder has no publication authority"
+      },
+      {
+        "type": "publication.approve",
+        "detail": "owner: Reviewed"
+      },
+      {
+        "type": "publication.reconciled",
+        "detail": "draft-1"
+      }
+    ]
+  },
+  "workerCalls": [
+    {
+      "role": "analyst",
+      "input": "{\"request\":\"Totals are rounded incorrectly\"}",
+      "tools": 0
+    },
+    {
+      "role": "coder",
+      "input": "{\"requirements\":{\"recommendation\":\"implement\",\"summary\":\"Round totals half up\",\"criteria\":[\"1.005 rounds to 1.01\"]}}",
+      "tools": 0
+    },
+    {
+      "role": "testRunner",
+      "input": "{\"candidate\":{\"diff\":\"- trunc(total)\\n+ roundHalfUp(total)\"},\"subject\":\"0501f3aebdc7502c4493338a709f25a23363ef2a4243d6a6e8a630c952c51a58\"}",
+      "tools": 0
+    },
+    {
+      "role": "qa",
+      "input": "{\"requirements\":{\"recommendation\":\"implement\",\"summary\":\"Round totals half up\",\"criteria\":[\"1.005 rounds to 1.01\"]},\"candidate\":{\"diff\":\"- trunc(total)\\n+ roundHalfUp(total)\"},\"testRun\":{\"subject\":\"0501f3aebdc7502c4493338a709f25a23363ef2a4243d6a6e8a630c952c51a58\",\"exitCode\":0}}",
+      "tools": 0
+    },
+    {
+      "role": "judge",
+      "input": "{\"requirements\":{\"recommendation\":\"implement\",\"summary\":\"Round totals half up\",\"criteria\":[\"1.005 rounds to 1.01\"]},\"testRun\":{\"subject\":\"0501f3aebdc7502c4493338a709f25a23363ef2a4243d6a6e8a630c952c51a58\",\"exitCode\":0},\"qa\":{\"outcome\":\"pass\",\"checkedCriteria\":[\"1.005 rounds to 1.01\"]}}",
+      "tools": 0
+    }
+  ],
+  "publications": [
+    {
+      "key": "e09a9437bb4b580c1047dbd0e5127af14793ea4eac98625c9e96407a8a26f931",
+      "id": "draft-1"
+    }
+  ],
+  "history": [
+    {
+      "step": -1,
+      "source": "input",
+      "createdAt": "2026-12-28T14:45:03.886Z",
+      "next": [
+        "__start__"
+      ],
+      "pending": []
+    },
+    {
+      "step": 0,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:03.892Z",
+      "next": [
+        "discovery"
+      ],
+      "pending": []
+    },
+    {
+      "step": 1,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:03.902Z",
+      "next": [
+        "implementationApproval"
+      ],
+      "pending": [
+        {
+          "kind": "implementation",
+          "subject": "1199b63514bdd61f3415cc960187b86ab83d933271fadc3a3d6892ec7703177b"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:05.094Z",
+      "next": [
+        "coding"
+      ],
+      "pending": []
+    },
+    {
+      "step": 3,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:05.099Z",
+      "next": [
+        "testing"
+      ],
+      "pending": []
+    },
+    {
+      "step": 4,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:05.102Z",
+      "next": [
+        "verification"
+      ],
+      "pending": []
+    },
+    {
+      "step": 5,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:05.105Z",
+      "next": [
+        "judgement"
+      ],
+      "pending": []
+    },
+    {
+      "step": 6,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:05.108Z",
+      "next": [
+        "evidenceGate"
+      ],
+      "pending": []
+    },
+    {
+      "step": 7,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:05.109Z",
+      "next": [
+        "publicationApproval"
+      ],
+      "pending": [
+        {
+          "kind": "publication",
+          "subject": "e09a9437bb4b580c1047dbd0e5127af14793ea4eac98625c9e96407a8a26f931"
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:06.225Z",
+      "next": [
+        "publicationApproval"
+      ],
+      "pending": [
+        {
+          "kind": "publication",
+          "subject": "e09a9437bb4b580c1047dbd0e5127af14793ea4eac98625c9e96407a8a26f931"
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:07.352Z",
+      "next": [
+        "publish"
+      ],
+      "pending": []
+    },
+    {
+      "step": 10,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:08.483Z",
+      "next": [],
+      "pending": []
+    }
+  ]
+}
