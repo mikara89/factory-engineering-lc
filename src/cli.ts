@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { parseArgs } from "node:util";
+import { isAction, readDecision } from "./arguments.js";
 import type { Analyst } from "./discovery/analyst.js";
 import { UserError } from "./discovery/errors.js";
 import type { Decision } from "./discovery/rules.js";
@@ -12,9 +13,9 @@ const USAGE = `Factory Discovery
   list                                         List attempts
   show <id>                                    Show the current proposal
   history <id>                                 Show every version, comment and decision
-  approve <id> --version <n> [--comment <text>]
-  change  <id> --version <n> --comment <text>  Ask for a new version
-  decline <id> --version <n> --comment <text>  Decide not to implement
+  approve <id> --version <n>                   Approve the version that you reviewed
+  change  <id> <what to change> --version <n>  Ask for a new version
+  decline <id> <reason> --version <n>          Decide not to implement
   continue <id>                                Continue interrupted or failed work
   export <id> --out <file>                     Write approved requirements to a new file
 
@@ -24,15 +25,15 @@ Analyst: FACTORY_ANALYST=placeholder (default) or deepseek
   deepseek needs FACTORY_DEEPSEEK_KEY_FILE. It sends the request and comments to DeepSeek and costs money.`;
 
 /** The external service is used only when the user selects it. */
-async function selectAnalyst(command: string): Promise<Analyst> {
+async function selectAnalyst(): Promise<Analyst> {
   const name = process.env.FACTORY_ANALYST ?? "placeholder";
   if (name === "placeholder") return (await import("./discovery/analyst.js")).placeholderAnalyst();
   if (name !== "deepseek") throw new UserError(`unknown FACTORY_ANALYST: ${name}`);
   const { deepseekAnalyst, readKey } = await import("./discovery/deepseek.js");
-  const analyst = deepseekAnalyst(readKey(process.env.FACTORY_DEEPSEEK_KEY_FILE));
-  if (["start", "change", "continue"].includes(command))
-    console.error("Using DeepSeek: the request and comments leave this computer. Do not use private data.");
-  return analyst;
+  const { withNotice } = await import("./discovery/analyst.js");
+  return withNotice(deepseekAnalyst(readKey(process.env.FACTORY_DEEPSEEK_KEY_FILE)), () =>
+    console.error("Sending the request and comments to DeepSeek. Do not use private data."),
+  );
 }
 
 const COMMANDS = ["start", "list", "show", "history", "approve", "change", "decline", "continue", "export"];
@@ -55,17 +56,23 @@ async function main(): Promise<void> {
   const argument = rest.join(" ");
   if (!argument && command !== "list")
     throw new UserError(`${command} needs ${command === "start" ? "a request" : "an attempt id"}`);
+  const decision = isAction(command) ? { action: command, ...readDecision(command, rest, values) } : undefined;
 
   // The libraries take most of the start time. Load them only for a valid command.
   const [{ openDiscovery }, analyst, { attemptView, historyView, listView, requirementsDocument }] = await Promise.all([
     import("./discovery/service.js"),
-    selectAnalyst(command),
+    selectAnalyst(),
     import("./discovery/views.js"),
   ]);
   const actor = values.actor ?? userInfo().username;
   const discovery = openDiscovery(process.env.FACTORY_DATA ?? ".factory", analyst);
   const print = (data: unknown, view: string) => console.log(values.json ? JSON.stringify(data, null, 2) : view);
   try {
+    if (decision) {
+      const { id, ...rest } = decision;
+      const a = await discovery.decide(id, { actor, ...rest } satisfies Decision);
+      return print(a, attemptView(a));
+    }
     switch (command) {
       case "start": {
         const a = await discovery.start(argument, actor);
@@ -85,20 +92,6 @@ async function main(): Promise<void> {
       }
       case "continue": {
         const a = await discovery.resume(argument);
-        return print(a, attemptView(a));
-      }
-      case "approve":
-      case "change":
-      case "decline": {
-        if (!/^[1-9]\d*$/.test(values.version ?? ""))
-          throw new UserError("--version <n> is required: name the version that you reviewed");
-        const decision: Decision = {
-          actor,
-          action: command,
-          version: Number(values.version),
-          comment: values.comment ?? "",
-        };
-        const a = await discovery.decide(argument, decision);
         return print(a, attemptView(a));
       }
       case "export": {

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
-import { type Analyst, type AnalystInput, modelAnalyst } from "./analyst.js";
+import { type Analyst, type AnalystInput, modelAnalyst, withNotice } from "./analyst.js";
 import { UserError } from "./errors.js";
 import type { Decision, Proposal } from "./rules.js";
 import { openDiscovery } from "./service.js";
@@ -168,4 +168,17 @@ test("text from a request or a model cannot control the terminal", async () => {
   const d = open(newDir(), scripted(proposal({ summary: "safe\u001b[2Jtext\u202e" })).analyst);
   const view = attemptView(await d.start("a\u001b]0;title\u0007b", "owner"));
   assert.doesNotMatch(view, /(?!\n)[\p{Cc}\p{Bidi_Control}]/u);
+});
+
+test("the notice appears only when the analyst is called", async () => {
+  let notices = 0;
+  const analyst = withNotice(scripted(proposal(), proposal()).analyst, () => notices++);
+  const d = open(newDir(), analyst);
+  const { id } = await d.start("Totals are wrong", "owner");
+  assert.equal(notices, 1);
+  await assert.rejects(d.decide(id, decide("change", 7)), /current version is 1/);
+  await d.show(id);
+  assert.equal(notices, 1);
+  await d.decide(id, decide("change", 1));
+  assert.equal(notices, 2);
 });

@@ -19,7 +19,7 @@ npm run build
 npm test
 
 node dist/cli.js start "Invoice totals are rounded incorrectly"
-node dist/cli.js change <id> --version 1 --comment "Use half-up rounding"
+node dist/cli.js change <id> "Use half-up rounding" --version 1
 node dist/cli.js approve <id> --version 2
 node dist/cli.js export <id> --out requirements.md
 ```

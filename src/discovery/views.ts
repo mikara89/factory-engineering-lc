@@ -1,3 +1,4 @@
+import { ACTIONS, example, PROGRAM } from "../arguments.js";
 import { UserError } from "./errors.js";
 import { digest, type Version } from "./rules.js";
 import type { Attempt } from "./service.js";
@@ -20,10 +21,11 @@ const proposalLines = ({ version, proposal, analyst, usage }: Version) => [
 ];
 
 const NEXT: Record<Attempt["status"], (a: Attempt) => string> = {
-  interrupted: (a) => `Work was interrupted. Next: continue ${a.id}`,
-  "analysis-failed": (a) => `Analysis failed: ${a.events.at(-1)?.detail}\nNext: continue ${a.id}`,
-  "waiting-for-decision": (a) => `Next: approve, change or decline ${a.id} --version ${a.versions.length}`,
-  approved: (a) => `Next: export ${a.id} --out <file>`,
+  interrupted: (a) => `Work was interrupted. Next:\n  ${PROGRAM} continue ${a.id}`,
+  "analysis-failed": (a) => `Analysis failed: ${a.events.at(-1)?.detail}\nNext:\n  ${PROGRAM} continue ${a.id}`,
+  "waiting-for-decision": (a) =>
+    ["Next:", ...ACTIONS.map((c) => `  ${example(c, a.id, a.versions.length)}`)].join("\n"),
+  approved: (a) => `Next:\n  ${PROGRAM} export ${a.id} --out requirements.md`,
   declined: () => "The decision is not to implement.",
 };
 

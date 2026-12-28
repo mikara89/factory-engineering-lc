@@ -41,6 +41,15 @@ const parse = (text: string): unknown => {
   }
 };
 
+/** Runs `notify` directly before each call. */
+export const withNotice = (analyst: Analyst, notify: () => void): Analyst => ({
+  name: analyst.name,
+  propose(input) {
+    notify();
+    return analyst.propose(input);
+  },
+});
+
 /** Placeholder until the owner selects a provider. It repeats the request in the right form and analyses nothing. */
 export function placeholderAnalyst(): Analyst {
   const model = fakeModel().respond((messages) => {
