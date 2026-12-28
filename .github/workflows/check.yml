@@ -33,7 +33,7 @@ jobs:
       - run: npm rebuild better-sqlite3
       - run: npm run check
       - run: npm run build
-      # GitHub runs containers on Linux only. The server tests are skipped on Windows.
+      # GitHub runs containers on Linux only. The service tests are skipped on Windows.
       - name: Start PostgreSQL
         if: runner.os == 'Linux'
         run: |

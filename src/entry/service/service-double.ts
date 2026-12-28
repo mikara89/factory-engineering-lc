@@ -1,8 +1,8 @@
-// A server process with a scripted analyst, for tests only. The request text selects the behavior.
+// A service process with a scripted analyst, for tests only. The request text selects the behavior.
 import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { Analyst } from "../discovery/analyst.js";
-import { serve } from "./serve.js";
+import type { Analyst } from "../../discovery/analyst.js";
+import { runService } from "./run.js";
 
 const log = process.env.FACTORY_TEST_LOG ?? "";
 const analyst: Analyst = {
@@ -13,10 +13,13 @@ const analyst: Analyst = {
     appendFileSync(log, `${process.pid} ${request}\n`);
     const amount = (name: string) => Number(new RegExp(`${name}=(\\d+)`).exec(request)?.[1] ?? 0);
     // Blocks the whole process, so the worker looks dead and later wakes up.
-    if (amount("freeze") && earlier === 0)
+    if (amount("freeze") && earlier === 0) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, amount("freeze"));
+    }
     await sleep(amount("slow"));
-    if (earlier < amount("fail")) throw new Error("analyst unavailable");
+    if (earlier < amount("fail")) {
+      throw new Error("analyst unavailable");
+    }
     const summary = `Run ${earlier + 1}${comments.length > 0 ? `: ${comments.join(", ")}` : ""}`;
     return { output: { recommendation: "implement", summary, criteria: ["Done"], openQuestions: [] } };
   },
@@ -26,4 +29,4 @@ process.once("message", () => {
   process.disconnect();
   process.emit("SIGTERM");
 });
-await serve(process.argv[2] ?? "all", async () => analyst);
+await runService(process.argv[2] ?? "all", async () => analyst);

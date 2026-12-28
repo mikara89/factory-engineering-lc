@@ -49,10 +49,12 @@ Start PostgreSQL 17, for example with Podman. Then set the variables in PowerShe
 podman run -d --name factory-pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=<password> docker.io/library/postgres:17-alpine
 $env:FACTORY_DATABASE_URL = "postgres://postgres:<password>@127.0.0.1:5432/postgres"
 $env:FACTORY_TEST_USERS = "ana:<token>,ben:<token>"
-node dist/server/main.js
+node dist/entry/service/main.js
 ```
 
-`node dist/server/main.js api` and `node dist/server/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000.
+`node dist/entry/service/main.js api` and `node dist/entry/service/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000. Only the worker needs the model settings.
+
+To stop a process, send SIGTERM or press Ctrl+C. It takes no new work and lets a running analysis finish. This can take 130 seconds, so give a container at least that time before it is killed. Each process can open about 30 database connections.
 
 | Request | Result |
 | --- | --- |
@@ -60,7 +62,7 @@ node dist/server/main.js
 | `GET /items`, `GET /items/<id>` | Newest 50 items, or one item with its versions and history |
 | `POST /items/<id>/decisions` with `action`, `version`, `comment` | `approve`, `change` or `decline` one version |
 | `POST /items/<id>/cancel` | Cancels an item that has no final decision |
-| `POST /items/<id>/retry` | Tries failed work again |
+| `POST /items/<id>/retry` | Tries failed work again. Refused while Factory works on the item. |
 | `GET /items/<id>/requirements` | Approved requirements as Markdown |
 | `GET /health` | Checks the database. Needs no sign-in. |
 
@@ -79,14 +81,14 @@ npm run typecheck
 npm run build && npm test
 ```
 
-The server tests need PostgreSQL. Without these variables they are skipped:
+The service tests need PostgreSQL. Without these variables they are skipped:
 
 ```powershell
 $env:FACTORY_TEST_DATABASE_URL = "postgres://postgres:<password>@127.0.0.1:5432"
 $env:FACTORY_TEST_DATABASE_TOOLS = "podman exec -i factory-pg"
 ```
 
-GitHub runs the same checks for each pull request, on Linux and Windows. The server tests run on Linux.
+GitHub runs the same checks for each pull request, on Linux and Windows. The service tests run on Linux.
 
 The command-line app trusts the actor name and the local data files. Use it for one person on one computer. Factory does not run code or publish anything yet.
 

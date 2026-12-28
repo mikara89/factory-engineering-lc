@@ -32,7 +32,9 @@ src/
   discovery/                 From a request to approved requirements
     domain/                  proposal, decision
     application/             start, decide, cancel and retry an item; the workflow
-    ports/                   analyst
+    ports/                   analyst, item store, item lock
+  access/                    Who is signed in
+    ports/                   sign-in
   delivery/                  Later: from requirements to an approved change
     domain/  application/
     ports/                   code-repository, coding-sandbox
@@ -44,8 +46,9 @@ src/
     code-repository/github/  Later
     ci/github-actions/       Later
     storage/postgres/        storage/sqlite/
+    queue/pg-boss/           sign-in/
   entry/                     How work comes in, and the start file
-    http/  command-line/
+    http/  command-line/  service/
 ```
 
 Folders marked "Later" are created with their first real code. There are no folders with the name `utils`, `helpers` or `common`.
@@ -87,7 +90,9 @@ Repository, CI and work items are three separate ports, also when one product of
 
 ## What does not get a port
 
-LangGraph, PostgreSQL and `pg-boss`. We selected them, and we do not plan a second implementation. A port for them would hide features that we need, such as one transaction for a decision and its job. They stay outside the domain, in few files.
+LangGraph and `pg-boss`. We selected them, and we do not plan a second implementation.
+
+PostgreSQL is also selected. The application still uses two small interfaces for it, `item-store` and `item-lock`. Their reason is the direction of dependencies and simple tests, not a plan to change the database. They keep the features that we need: one change of an item at a time, and a decision and its job saved in one transaction. The queue is not visible to the application. The store adds the job.
 
 ## Alternatives
 
@@ -106,5 +111,5 @@ LangGraph, PostgreSQL and `pg-boss`. We selected them, and we do not plan a seco
 ## Introduction
 
 1. Turn on the import rule for the present folders.
-2. Put the service code in the new folders in its first pull request (#27). Move the older code in a separate change. Behavior does not change.
+2. Put the service code in the new folders in its first pull request (#27). Move the older code in a separate change. Until then, some Discovery files stay outside the new folders. Behavior does not change.
 3. Add the repository and CI ports with the first Delivery slice.
