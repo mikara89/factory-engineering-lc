@@ -25,13 +25,19 @@ const open = (dir: string, analyst: Analyst) => {
   return d;
 };
 
-const proposal = (over: Partial<Proposal> = {}): Proposal => ({
+const proposal = (over: { summary?: string } = {}): Proposal => ({
   recommendation: "implement",
   summary: "Round totals",
   criteria: ["1.005 rounds to 1.01"],
   openQuestions: [],
   ...over,
 });
+const doNot: Proposal = {
+  recommendation: "do-not-implement",
+  summary: "Covered",
+  missing: [],
+  alternatives: ["Microsoft 365"],
+};
 /** Replies in order. A function can delay or fail. */
 function scripted(...replies: (unknown | (() => unknown))[]) {
   const inputs: AnalystInput[] = [];
@@ -81,8 +87,12 @@ test("a changed proposal is a new version that needs its own approval", async ()
 });
 
 test("the owner can decline with a reason, and declined requirements cannot be exported", async () => {
-  const d = open(newDir(), scripted(proposal({ recommendation: "do-not-implement" })).analyst);
+  const d = open(newDir(), scripted(doNot).analyst);
   const { id } = await d.start("Build a mail client", "owner");
+  const view = attemptView(await d.show(id));
+  assert.match(view, /Alternatives:\n- Microsoft 365/);
+  assert.doesNotMatch(view, /Acceptance criteria|cli\.js approve/);
+  await assert.rejects(d.decide(id, decide("approve", 1)), /no requirements to approve/);
   await assert.rejects(d.decide(id, decide("decline", 1, "")), /needs a comment/);
   const declined = await d.decide(id, decide("decline", 1, "An existing tool covers it"));
   assert.equal(declined.status, "declined");

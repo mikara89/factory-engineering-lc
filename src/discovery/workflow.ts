@@ -85,9 +85,11 @@ export function buildDiscovery(analyst: Analyst, checkpointer?: BaseCheckpointSa
       .addNode(
         "decide",
         (s: State) => {
-          const version = s.versions.length;
+          const current = s.versions.at(-1);
+          if (!current) throw new Error("no proposal to decide on");
+          const { version } = current;
           const input: unknown = interrupt({ kind: "decision", version } satisfies Pause);
-          const check = checkDecision(input, version);
+          const check = checkDecision(input, current);
           if (!check.ok) {
             const actor = z.object({ actor: z.string() }).safeParse(input).data?.actor ?? "unknown";
             return new Command({
