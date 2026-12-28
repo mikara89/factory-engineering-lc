@@ -26,7 +26,7 @@ export function buildDiscovery(analyst: Analyst, checkpointer?: BaseCheckpointSa
       const previous = s.versions.at(-1)?.proposal;
       const failed = (why: string) =>
         new Command({ goto: "analysisFailed", update: { events: [event("analysis-failed", ANALYST, { detail: why })] } });
-      let reply;
+      let reply: Awaited<ReturnType<Analyst["propose"]>>;
       try {
         reply = await analyst.propose({
           request: s.request,

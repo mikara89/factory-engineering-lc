@@ -3,7 +3,7 @@ import { UserError } from "./errors.js";
 import type { Attempt } from "./service.js";
 
 /** Requests and model output are untrusted. Remove control characters that could change the terminal. */
-const clean = (text: string) => text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+const clean = (text: string) => text.replace(/(?![\n\t])[\p{Cc}\p{Bidi_Control}]/gu, "");
 const bullets = (items: string[]) => (items.length > 0 ? items.map((i) => `- ${i}`) : ["- None"]);
 
 const proposalLines = ({ version, proposal, analyst, usage }: Version) => [

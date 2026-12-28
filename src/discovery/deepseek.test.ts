@@ -37,7 +37,7 @@ test("a call is limited, asks for JSON, has no tools and reports token use", asy
   assert.deepEqual(usage, { inputTokens: 100, outputTokens: 20 });
   assert.equal(requests.length, 1);
   assert.equal(requests[0]?.authorization, `Bearer ${KEY}`);
-  const { messages, max_tokens, tools, ...rest } = requests[0]!.body;
+  const { messages, max_tokens, tools, ...rest } = requests[0]?.body ?? {};
   assert.equal(max_tokens, 4000);
   assert.equal(tools, undefined);
   assert.deepEqual([rest.model, rest.response_format, rest.thinking], ["deepseek-flash", { type: "json_object" }, { type: "disabled" }]);

@@ -120,5 +120,5 @@ test("a chat model gives a validated proposal with its token use, without tools"
 test("text from a request or a model cannot control the terminal", async () => {
   const d = open(newDir(), scripted(proposal({ summary: "safe\u001b[2Jtext\u202e" })).analyst);
   const view = attemptView(await d.start("a\u001b]0;title\u0007b", "owner"));
-  assert.doesNotMatch(view, /[\u001b\u0007\u202e]/);
+  assert.doesNotMatch(view, /(?!\n)[\p{Cc}\p{Bidi_Control}]/u);
 });

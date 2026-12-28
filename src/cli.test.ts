@@ -69,7 +69,7 @@ describe("command line", { concurrency: 4 }, () => {
       factory("approve", id, "--version", "1", "--actor", "a"), factory("decline", id, "--version", "1", "--comment", "No", "--actor", "b"),
     ]);
     assert.deepEqual(results.map((r) => r.code).sort(), [0, 1]);
-    assert.match(results.find((r) => r.code === 1)!.stderr, /in use by another process|does not wait for a decision/);
+    assert.match(results.find((r) => r.code === 1)?.stderr ?? "", /in use by another process|does not wait for a decision/);
     assert.equal((await attempt("show", id)).events.filter((e) => ["approve", "decline"].includes(e.type)).length, 1);
   });
 
