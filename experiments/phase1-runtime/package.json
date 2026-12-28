@@ -1,0 +1,21 @@
+{
+  "name": "factory-phase1-stack-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test dist/spike.test.js"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.7",
+    "@langchain/langgraph": "1.8.2",
+    "langchain": "1.6.14",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "typescript": "7.1.2"
+  }
+}
