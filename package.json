@@ -1,0 +1,25 @@
+{
+  "name": "factory-engineering-lc",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": { "factory": "dist/cli.js" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test \"dist/**/*.test.js\"",
+    "factory": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.7",
+    "@langchain/langgraph": "1.8.2",
+    "@langchain/langgraph-checkpoint-sqlite": "1.1.1",
+    "better-sqlite3": "12.11.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.12.4",
+    "typescript": "7.1.2"
+  }
+}
