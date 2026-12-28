@@ -21,7 +21,7 @@
 | Local orchestration | Aspire | When two services must start together |
 | PostgreSQL, Redis, `langgraph up` | Not selected | When several users or processes need access |
 | Deep Agents, LangSmith Cloud, Managed Agents | Not selected | When one removes a proven maintenance responsibility |
-| Production hosting | Open | Before use by more than one person |
+| Production hosting | Open. [#13](https://github.com/mikara89/factory-engineering-lc/issues/13) evaluates Skein.js and DBOS. | Before use by more than one person |
 
 SQLite and the Agent Server do not compete. The app uses the LangGraph library with SQLite. The Agent Server uses its own storage and only runs the same workflow for debugging.
 

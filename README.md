@@ -6,7 +6,27 @@ This is a new implementation with TypeScript 7 as the target and the LangChain e
 
 ## Current status
 
-Phase 1: technology validation. No working application exists yet. See the [experiments](experiments/).
+Phase 2: Discovery. The first slice is a command-line app that takes a request to approved requirements, or to a decision not to implement. It uses a placeholder instead of a real model, so its proposals contain no real analysis. See the [experiments](experiments/) for the Phase 1 results.
+
+## Use the Discovery app
+
+Requires Node.js 24 and npm.
+
+```text
+npm ci --ignore-scripts --no-audit --no-fund
+npm rebuild better-sqlite3
+npm run build
+npm test
+
+node dist/cli.js start "Invoice totals are rounded incorrectly"
+node dist/cli.js change <id> --version 1 --comment "Use half-up rounding"
+node dist/cli.js approve <id> --version 2
+node dist/cli.js export <id> --out requirements.md
+```
+
+Run `node dist/cli.js` for all commands. Data is stored in `.factory/` in the current directory. Set `FACTORY_DATA` to use another directory.
+
+The app trusts the actor name and the local data files. Use it for one person on one computer. It does not run code or publish anything.
 
 ## Direction
 
@@ -19,6 +39,7 @@ Phase 1: technology validation. No working application exists yet. See the [expe
 - [Product direction](docs/product-direction.md)
 - [Engineering instructions](AGENTS.md)
 - [Roadmap](docs/roadmap.md)
+- [Decisions](docs/decisions/)
 - [GitHub milestones](https://github.com/mikara89/factory-engineering-lc/milestones)
 
 The repository is public. License selection is pending. Do not publish credentials, private project content or internal evidence.
