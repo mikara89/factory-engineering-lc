@@ -1,0 +1,100 @@
+{
+  "inputs": {
+    "request": "Totals are rounded incorrectly",
+    "scenario": {
+      "recommendation": "do-not-implement"
+    },
+    "authority": {
+      "owner": [
+        "implementation",
+        "publication"
+      ],
+      "requirements-owner": [
+        "implementation"
+      ]
+    },
+    "processes": [
+      "start",
+      "submit decision not to implement"
+    ]
+  },
+  "result": {
+    "request": "Totals are rounded incorrectly",
+    "requirements": {
+      "recommendation": "do-not-implement",
+      "summary": "Round totals half up",
+      "criteria": [
+        "1.005 rounds to 1.01"
+      ]
+    },
+    "approvals": [
+      {
+        "kind": "implementation",
+        "actor": "owner",
+        "decision": "decline",
+        "subject": "fd27dc065734167bf133d71d03d5a95c61229efb44aec20ac87124a81cf7c789",
+        "reason": "Existing tool covers it"
+      }
+    ],
+    "outcome": "not-implemented",
+    "events": [
+      {
+        "type": "requirements.proposed",
+        "detail": "do-not-implement"
+      },
+      {
+        "type": "implementation.decline",
+        "detail": "owner: Existing tool covers it"
+      }
+    ]
+  },
+  "workerCalls": [
+    {
+      "role": "analyst",
+      "input": "{\"request\":\"Totals are rounded incorrectly\"}",
+      "tools": 0
+    }
+  ],
+  "publications": [],
+  "history": [
+    {
+      "step": -1,
+      "source": "input",
+      "createdAt": "2026-12-28T14:45:09.832Z",
+      "next": [
+        "__start__"
+      ],
+      "pending": []
+    },
+    {
+      "step": 0,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:09.842Z",
+      "next": [
+        "discovery"
+      ],
+      "pending": []
+    },
+    {
+      "step": 1,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:09.860Z",
+      "next": [
+        "implementationApproval"
+      ],
+      "pending": [
+        {
+          "kind": "implementation",
+          "subject": "fd27dc065734167bf133d71d03d5a95c61229efb44aec20ac87124a81cf7c789"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "source": "loop",
+      "createdAt": "2026-12-28T14:45:11.230Z",
+      "next": [],
+      "pending": []
+    }
+  ]
+}
