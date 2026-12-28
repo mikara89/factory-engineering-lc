@@ -1,12 +1,128 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["src/**", "*.json", "!package-lock.json"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 120, "lineEnding": "lf" },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "src/**",
+      "*.json",
+      "!package-lock.json",
+      "!!**/.claude"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120,
+    "lineEnding": "lf"
+  },
   "linter": {
     "rules": {
       "preset": "recommended",
-      "nursery": { "noFloatingPromises": "error" }
+      "nursery": {
+        "noFloatingPromises": "error"
+      }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/server/**"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": {
+              "level": "error",
+              "options": {
+                "maxAllowedComplexity": 10
+              }
+            },
+            "noExcessiveLinesPerFunction": {
+              "level": "error",
+              "options": {
+                "maxLines": 40,
+                "skipBlankLines": true
+              }
+            },
+            "useMaxParams": {
+              "level": "error",
+              "options": {
+                "max": 3
+              }
+            }
+          },
+          "style": {
+            "noNestedTernary": "error",
+            "useBlockStatements": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/discovery/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/server/**"
+                    ],
+                    "message": "Discovery does not know the server. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/discovery/rules.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!node:crypto",
+                      "!zod",
+                      "!zod/**"
+                    ],
+                    "message": "Rules import only Zod. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

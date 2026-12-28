@@ -1,0 +1,110 @@
+# 0004 — Ports and adapters for external systems
+
+- Status: **accepted** by the owner on 29 December 2026
+- Builds on [0001](0001-minimum-stack.md) and [0003](0003-production-host.md)
+
+## Problem
+
+Factory will work with several AI providers, repository hosts, CI systems and work item systems. The Factory rules must not change when one of them changes.
+
+## Decision
+
+Use ports and adapters. A **port** is a small interface in the words of Factory. An **adapter** implements it for one product.
+
+```text
+ HTTP API, command line          (start the work)
+            |
+            v
+      Application  ----->  Ports  <-----  Adapters: DeepSeek, GitHub, ...
+            |
+            v
+       Domain rules
+```
+
+Dependencies point to the domain. The domain does not know that adapters exist. One start file selects the adapters and connects them.
+
+## Folders show the intent
+
+The first level says what Factory does. A new developer must find a feature without knowing the libraries.
+
+```text
+src/
+  discovery/                 From a request to approved requirements
+    domain/                  proposal, decision
+    application/             start, decide, cancel and retry an item; the workflow
+    ports/                   analyst
+  delivery/                  Later: from requirements to an approved change
+    domain/  application/
+    ports/                   code-repository, coding-sandbox
+  evidence/                  Later: from results to readiness
+    domain/  application/
+    ports/                   ci-results
+  adapters/                  One folder for each external product
+    ai/deepseek/             ai/placeholder/
+    code-repository/github/  Later
+    ci/github-actions/       Later
+    storage/postgres/        storage/sqlite/
+  entry/                     How work comes in, and the start file
+    http/  command-line/
+```
+
+Folders marked "Later" are created with their first real code. There are no folders with the name `utils`, `helpers` or `common`.
+
+| Part | May import |
+| --- | --- |
+| `domain` | Its own domain, and Zod |
+| `ports` | Domain |
+| `application` | Domain, ports, LangGraph |
+| `adapters` | Ports, domain types, the library of the product |
+| `entry` | All |
+
+Biome checks these directions. A feature does not import the inside of another feature.
+
+## Ports
+
+| Port | First adapter | Possible later | When |
+| --- | --- | --- | --- |
+| AI model (`Analyst` exists) | DeepSeek, placeholder | Other providers, local model | Exists |
+| Code repository | GitHub | GitLab, Azure DevOps | With the first publication |
+| CI results | GitHub Actions | GitLab CI, Azure Pipelines, Jenkins | With the first evidence from CI |
+| Work items | To be selected | Jira, Azure Boards | With the first intake |
+| Coding sandbox | Podman | Kubernetes jobs | With the first coding agent |
+| Sign-in (`SignIn` exists) | Test sign-in | Company identity provider | Exists |
+
+Repository, CI and work items are three separate ports, also when one product offers all three. A client can use Jira, GitHub and Jenkins together.
+
+## Rules
+
+1. **Write a port with its first real adapter, not before.** A port without an adapter is a guess.
+2. A port uses Factory words. Names such as "pull request" or "workflow run" stay in the adapter.
+3. A port contains only what a use case needs now.
+4. Each port has one set of contract tests. Every adapter must pass it, including the test double. The [hosting experiment](../../experiments/phase3-hosting/README.md) used this method.
+5. An adapter validates everything that it receives. Missing or unclear data stays missing. It never becomes a pass.
+6. A result from CI names the exact commit. A result for another commit is not evidence.
+7. An action that creates something takes a key, and looks for an existing result first. A repeated call does not create a second one.
+8. Credentials stay in the adapter. They are never in the workflow state, the history or an error message.
+9. Each adapter has only the permissions that its port needs.
+
+## What does not get a port
+
+LangGraph, PostgreSQL and `pg-boss`. We selected them, and we do not plan a second implementation. A port for them would hide features that we need, such as one transaction for a decision and its job. They stay outside the domain, in few files.
+
+## Alternatives
+
+| Alternative | Reason not selected |
+| --- | --- |
+| Full onion architecture with four layers | The same direction of dependencies, with more layers and mapping code than Factory needs now |
+| Dependency injection framework | Plain function parameters are enough. The start file connects everything. |
+| No structure until the second provider | The rules would mix with GitHub details. Later separation costs more. |
+| One "DevOps platform" port | Clients combine products from several vendors |
+
+## Cost and risk
+
+- More files and one more step to follow in the code.
+- A port that is designed from one product can fit the second one badly. Expect to change it then. Contract tests make this safe.
+
+## Introduction
+
+1. Turn on the import rule for the present folders.
+2. Put the service code in the new folders in its first pull request (#27). Move the older code in a separate change. Behavior does not change.
+3. Add the repository and CI ports with the first Delivery slice.
