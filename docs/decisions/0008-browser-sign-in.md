@@ -1,6 +1,6 @@
 # 0008 — OAuth2 Proxy for browser sign-in
 
-- Status: **proposed** on 29 December 2026. The owner accepted the direction before the test with the real tenant.
+- Status: **accepted** by the owner on 29 December 2026, after the test with a real Entra ID tenant
 - Issue: [#38](https://github.com/mikara89/factory-engineering-lc/issues/38). Evidence: [options for the BFF](../research/bff-options.md)
 - Builds on [0006](0006-monorepo-direction.md) and [0007](0007-sign-in-and-permissions.md)
 
