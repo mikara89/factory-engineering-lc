@@ -1,0 +1,116 @@
+{
+  "candidate": "express",
+  "seconds": 49,
+  "results": [
+    {
+      "title": "the session cookie is opaque, Secure, HttpOnly and SameSite",
+      "pass": true,
+      "note": "Path=/; Expires=Tue, 29 Dec 2026 20:57:28 GMT; HttpOnly; Secure; SameSite=Lax, 48 characters"
+    },
+    {
+      "title": "Factory gets the access token of the user, for the right API",
+      "pass": true
+    },
+    {
+      "title": "credentials that the browser supplies are ignored",
+      "pass": true
+    },
+    {
+      "title": "the session cookie does not reach Factory",
+      "pass": true
+    },
+    {
+      "title": "only allowed routes reach Factory",
+      "pass": true
+    },
+    {
+      "title": "an approval records the person who signed in",
+      "pass": true
+    },
+    {
+      "title": "another user cannot read or approve the item",
+      "pass": true
+    },
+    {
+      "title": "direct calls: Factory refuses a service account and an ID token",
+      "pass": true
+    },
+    {
+      "title": "the server refuses an approval from another site",
+      "pass": true
+    },
+    {
+      "title": "the server refuses a cancel from another site",
+      "pass": true
+    },
+    {
+      "title": "sign-in does not send the user to another site",
+      "pass": true
+    },
+    {
+      "title": "a user without the role gets 403, without a login loop",
+      "pass": true
+    },
+    {
+      "title": "without a session the API answers 401, without a redirect",
+      "pass": true
+    },
+    {
+      "title": "a lost answer does not repeat the approval",
+      "pass": true,
+      "note": "answer 502"
+    },
+    {
+      "title": "20 parallel reads after the token expired: one refresh, and the session continues",
+      "pass": true
+    },
+    {
+      "title": "the same with two instances",
+      "pass": true
+    },
+    {
+      "title": "two users keep their own identity through a refresh",
+      "pass": true
+    },
+    {
+      "title": "a failure of the identity provider is not noticed while the token is valid",
+      "pass": true
+    },
+    {
+      "title": "a session survives a failure of the identity provider that is longer than the token",
+      "pass": true,
+      "note": "during the failure 503"
+    },
+    {
+      "title": "a refused refresh ends the session",
+      "pass": true
+    },
+    {
+      "title": "a copied session cookie does not work after the logout",
+      "pass": true
+    },
+    {
+      "title": "a slow request does not undo the logout",
+      "pass": true
+    },
+    {
+      "title": "a session survives a restart of the BFF",
+      "pass": true
+    },
+    {
+      "title": "without the session store nothing reaches Factory",
+      "pass": true,
+      "note": "answer 503. Afterwards the browser gets 200, and with its old cookie 200"
+    },
+    {
+      "title": "a redirect from Factory does not take the token to another address",
+      "pass": true,
+      "note": "answer 502"
+    },
+    {
+      "title": "no token appears in the browser or in the logs",
+      "pass": true,
+      "note": "45 tokens checked"
+    }
+  ]
+}

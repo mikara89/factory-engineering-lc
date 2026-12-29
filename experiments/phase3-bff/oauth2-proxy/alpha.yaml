@@ -1,0 +1,41 @@
+server:
+  secureBindAddress: 127.0.0.1:${BFF_PORT}
+  tls:
+    key:
+      fromFile: ${TLS_KEY}
+    cert:
+      fromFile: ${TLS_CERT}
+providers:
+  - id: entra
+    provider: oidc
+    clientID: ${CLIENT_ID}
+    clientSecret: ${CLIENT_SECRET}
+    scope: ${SCOPE}
+    code_challenge_method: S256
+    skipClaimsFromProfileURL: true
+    oidcConfig:
+      issuerURL: ${ISSUER}
+      insecureSkipNonce: false
+      audienceClaims: [aud]
+      # Entra ID does not always send an email, and an email must not decide about access.
+      emailClaim: sub
+      userIDClaim: sub
+upstreamConfig:
+  upstreams:
+    - id: factory
+      path: ^/api/(items(/[0-9a-f-]+(/(requirements|decisions|cancel|retry))?)?)$
+      rewriteTarget: /$1
+      uri: ${FACTORY_URL}
+      passHostHeader: false
+    - id: web
+      path: /
+      uri: ${WEB_URL}
+injectRequestHeaders:
+  # Without a value, the header of the browser is removed. Otherwise Factory gets the session cookie.
+  - name: Cookie
+    values: []
+  - name: Authorization
+    values:
+      - claimSource:
+          claim: access_token
+          prefix: "Bearer "

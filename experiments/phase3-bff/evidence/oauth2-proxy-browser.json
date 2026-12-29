@@ -1,0 +1,59 @@
+{
+  "candidate": "oauth2-proxy",
+  "results": [
+    {
+      "title": "sign-in works, and the web page is shown",
+      "pass": true,
+      "note": "Factory BFF trial"
+    },
+    {
+      "title": "a script cannot read the session cookie",
+      "pass": true
+    },
+    {
+      "title": "another site: cancel, by a form",
+      "pass": true,
+      "note": "stopped before Factory, item waiting-for-decision"
+    },
+    {
+      "title": "another site: cancel, by a script without content",
+      "pass": true,
+      "note": "stopped before Factory, item waiting-for-decision"
+    },
+    {
+      "title": "another site: approve, by a script with JSON",
+      "pass": true,
+      "note": "stopped before Factory, item waiting-for-decision"
+    },
+    {
+      "title": "another site: approve, by a script with JSON sent as text",
+      "pass": true,
+      "note": "stopped before Factory, item waiting-for-decision"
+    },
+    {
+      "title": "another application on the same site: cancel, by a form",
+      "pass": true,
+      "note": "reached Factory, item waiting-for-decision"
+    },
+    {
+      "title": "another application on the same site: cancel, by a script without content",
+      "pass": false,
+      "note": "reached Factory, item cancelled"
+    },
+    {
+      "title": "another application on the same site: approve, by a script with JSON",
+      "pass": true,
+      "note": "stopped before Factory, item waiting-for-decision"
+    },
+    {
+      "title": "another application on the same site: approve, by a script with JSON sent as text",
+      "pass": true,
+      "note": "reached Factory, item waiting-for-decision"
+    },
+    {
+      "title": "the own web page can approve",
+      "pass": true,
+      "note": "202"
+    }
+  ]
+}

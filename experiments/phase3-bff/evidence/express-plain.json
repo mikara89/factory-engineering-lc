@@ -1,0 +1,125 @@
+{
+  "candidate": "express-plain",
+  "seconds": 49,
+  "results": [
+    {
+      "title": "the session cookie is opaque, Secure, HttpOnly and SameSite",
+      "pass": true,
+      "note": "Path=/; Expires=Wed, 30 Dec 2026 12:58:19 GMT; HttpOnly; Secure; SameSite=Lax, 48 characters"
+    },
+    {
+      "title": "Factory gets the access token of the user, for the right API",
+      "pass": true
+    },
+    {
+      "title": "credentials that the browser supplies are ignored",
+      "pass": true
+    },
+    {
+      "title": "the session cookie does not reach Factory",
+      "pass": true
+    },
+    {
+      "title": "only allowed routes reach Factory",
+      "pass": false,
+      "note": "/api/health reached /health (200)"
+    },
+    {
+      "title": "an approval records the person who signed in",
+      "pass": true
+    },
+    {
+      "title": "another user cannot read or approve the item",
+      "pass": true
+    },
+    {
+      "title": "direct calls: Factory refuses a service account and an ID token",
+      "pass": true
+    },
+    {
+      "title": "the server refuses an approval from another site",
+      "pass": false,
+      "note": "it reached Factory: 202"
+    },
+    {
+      "title": "the server refuses a cancel from another site",
+      "pass": false,
+      "note": "it reached Factory: 200, the item is cancelled"
+    },
+    {
+      "title": "sign-in does not send the user to another site",
+      "pass": true
+    },
+    {
+      "title": "a user without the role gets 403, without a login loop",
+      "pass": false,
+      "note": "after the login: 404"
+    },
+    {
+      "title": "without a session the API answers 401, without a redirect",
+      "pass": true
+    },
+    {
+      "title": "a lost answer does not repeat the approval",
+      "pass": true,
+      "note": "answer 500"
+    },
+    {
+      "title": "20 parallel reads after the token expired: one refresh, and the session continues",
+      "pass": false,
+      "note": "answers {\"200\":1,\"400\":19}, 20 refreshes"
+    },
+    {
+      "title": "the same with two instances",
+      "pass": false,
+      "note": "answers {\"400\":20}, 20 refreshes"
+    },
+    {
+      "title": "two users keep their own identity through a refresh",
+      "pass": false,
+      "note": "{\"ben\":1}"
+    },
+    {
+      "title": "a failure of the identity provider is not noticed while the token is valid",
+      "pass": true
+    },
+    {
+      "title": "a session survives a failure of the identity provider that is longer than the token",
+      "pass": false,
+      "note": "during 500, after 400"
+    },
+    {
+      "title": "a refused refresh ends the session",
+      "pass": false,
+      "note": "answer 400"
+    },
+    {
+      "title": "a copied session cookie does not work after the logout",
+      "pass": true
+    },
+    {
+      "title": "a slow request does not undo the logout",
+      "pass": false,
+      "note": "the session came back"
+    },
+    {
+      "title": "a session survives a restart of the BFF",
+      "pass": true
+    },
+    {
+      "title": "without the session store nothing reaches Factory",
+      "pass": true,
+      "note": "answer 500. Afterwards the browser gets 401, and with its old cookie 200"
+    },
+    {
+      "title": "a redirect from Factory does not take the token to another address",
+      "pass": false,
+      "note": "the BFF followed it"
+    },
+    {
+      "title": "no token appears in the browser or in the logs",
+      "pass": true,
+      "note": "36 tokens checked"
+    }
+  ]
+}
