@@ -58,7 +58,7 @@
       }
     },
     {
-      "includes": ["src/discovery/**", "src/access/**"],
+      "includes": ["src/discovery/**"],
       "linter": {
         "rules": {
           "style": {
@@ -77,9 +77,42 @@
                       "!zod/**",
                       "!@langchain/langgraph",
                       "**/adapters/**",
-                      "**/entry/**"
+                      "**/entry/**",
+                      "**/access/**"
                     ],
-                    "message": "The application imports only the domain, ports, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
+                    "message": "A feature imports only its own code, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/access/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./**",
+                      "!../**",
+                      "!node:*",
+                      "!node:*/**",
+                      "!zod",
+                      "!zod/**",
+                      "!@langchain/langgraph",
+                      "**/adapters/**",
+                      "**/entry/**",
+                      "**/discovery/**"
+                    ],
+                    "message": "A feature imports only its own code, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
                   }
                 ]
               }
