@@ -8,6 +8,7 @@ Factory establishes the engineering process and collects evidence for readiness 
 
 ## Development
 
+- Follow the [development process](docs/development-process.md). Choose the level that fits the risk of the change.
 - Target TypeScript 7 and Node.js. Validate compatibility before selecting versions.
 - Prefer LangChain and LangGraph. Use Deep Agents, LangSmith and managed services only when they remove a justified maintenance responsibility.
 - Verify current capabilities against official documentation.
@@ -38,7 +39,7 @@ Factory establishes the engineering process and collects evidence for readiness 
 
 ## Contribution and public repository rules
 
-- Use a branch and a pull request for changes. Record the issue, acceptance criteria and verification evidence.
+- Use a branch and a pull request for changes. Record the acceptance criteria and verification evidence. Record an issue too, except for [small changes](docs/development-process.md#choose-the-level).
 - Do not publish secrets, private repository contents, confidential project data or internal evidence.
 - Do not add a license or authorize new spending without owner approval.
 - Do not claim completion when verification is missing.

@@ -37,6 +37,7 @@ Every documentation page of Factory. New here? Read them in this order:
 | Page | Answers |
 | --- | --- |
 | [Engineering instructions](../AGENTS.md) | Which rules do people and AI agents follow? |
+| [Development process](development-process.md) | Which steps does a change follow, and which can it skip? |
 | [TypeScript style](typescript-style.md) | How do we write code? |
 | [Documentation style](documentation-style.md) | How do we write docs? |
 
