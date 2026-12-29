@@ -51,6 +51,7 @@ test("a token with a wrong signature is refused", async () => {
     new UnsecuredJWT(claims).encode(),
     await new SignJWT(claims).setProtectedHeader({ alg: "HS256", kid: "key-1" }).sign(secret),
     await new SignJWT(claims).setProtectedHeader({ alg: "RS256", kid: "unknown" }).sign(privateKey),
+    await new SignJWT(claims).setProtectedHeader({ alg: "RS256" }).sign(privateKey),
     "not-a-token",
   ];
   for (const token of wrong) {
@@ -78,6 +79,11 @@ test("a valid token without access to Factory is refused", async () => {
 test("a name cannot add lines to the evidence", async () => {
   const result = await signIn.check(`Bearer ${await provider.token({ name: "Ana\n- Approved by: \u202eBen" })}`);
   assert.equal(result.kind === "user" && result.user.name, "Ana - Approved by: Ben");
+});
+
+test("a long name is not cut inside a character", async () => {
+  const result = await signIn.check(`Bearer ${await provider.token({ name: `${"a".repeat(199)}😀b` })}`);
+  assert.equal(result.kind === "user" && result.user.name, `${"a".repeat(199)}😀`);
 });
 
 test("nobody is signed in when the identity provider does not answer", async () => {

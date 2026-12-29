@@ -14,7 +14,8 @@ export interface ApiAccess {
 
 export function selectApiAccess(env: NodeJS.ProcessEnv): ApiAccess {
   const name = env.FACTORY_SIGN_IN ?? "test";
-  const host = env.FACTORY_HOST ?? THIS_COMPUTER;
+  // Not `??`: Node.js accepts connections from everywhere when the host is empty.
+  const host = env.FACTORY_HOST || THIS_COMPUTER;
   if (name === "entra") {
     return { signIn: entraSignIn(env), host };
   }

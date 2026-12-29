@@ -27,6 +27,8 @@ const WRONG_TOKEN = [
   errors.JWSInvalid,
   errors.JWSSignatureVerificationFailed,
   errors.JWKSNoMatchingKey,
+  // The token does not name its key.
+  errors.JWKSMultipleMatchingKeys,
   errors.JOSEAlgNotAllowed,
   errors.JOSENotSupported,
 ];
@@ -89,8 +91,7 @@ function userOf(issuer: string, subject: string, claims: JWTPayload): User {
 /** The name goes into the evidence, so it must stay on one line. */
 function readableName(value: unknown): string {
   const text = typeof value === "string" ? value : "";
-  return text
-    .replace(/[\p{C}\p{Z}]+/gu, " ")
-    .trim()
-    .slice(0, MAX_NAME_LENGTH);
+  const line = text.replace(/[\p{C}\p{Z}]+/gu, " ").trim();
+  // `slice` on the text could cut one character into two broken halves.
+  return Array.from(line).slice(0, MAX_NAME_LENGTH).join("");
 }

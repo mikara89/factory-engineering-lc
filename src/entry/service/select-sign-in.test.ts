@@ -14,6 +14,7 @@ test("only real sign-in can be used from other computers", () => {
   assert.equal(selectApiAccess(TEST).host, "127.0.0.1");
   assert.throws(() => selectApiAccess({ ...TEST, FACTORY_HOST: "0.0.0.0" }), /not safe on a network/);
   assert.equal(selectApiAccess(ENTRA).host, "127.0.0.1");
+  assert.equal(selectApiAccess({ ...ENTRA, FACTORY_HOST: "" }).host, "127.0.0.1");
   assert.equal(selectApiAccess({ ...ENTRA, FACTORY_HOST: "0.0.0.0" }).host, "0.0.0.0");
 });
 
