@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "*.json", "!package-lock.json", "!!**/.claude"]
+    "includes": ["src/**", "aspire/*", "*.json", "!**/package-lock.json", "!!**/.claude"]
   },
   "formatter": {
     "indentStyle": "space",

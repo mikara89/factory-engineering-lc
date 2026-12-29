@@ -1,3 +1,4 @@
+import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
 import type { Proposal } from "../../../discovery/domain/proposal.js";
@@ -6,7 +7,13 @@ import { ModelAnalyst } from "../model-analyst.js";
 
 /** For use without a provider. It repeats the request in the right form and analyses nothing. */
 export function placeholderAnalyst(): Analyst {
-  const model = fakeModel().respond((messages) => {
+  const name = "placeholder (no real analysis)";
+  // A fake model answers only once, and a worker analyses many items.
+  return { name, propose: (input) => new ModelAnalyst(name, echoModel()).propose(input) };
+}
+
+function echoModel(): BaseChatModel {
+  return fakeModel().respond((messages) => {
     const { request, comments } = JSON.parse(String(messages.at(-1)?.content)) as AnalystInput;
     return new AIMessage(
       JSON.stringify({
@@ -20,5 +27,4 @@ export function placeholderAnalyst(): Analyst {
       } satisfies Proposal),
     );
   });
-  return new ModelAnalyst("placeholder (no real analysis)", model);
 }
