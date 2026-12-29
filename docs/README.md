@@ -58,6 +58,7 @@ Every documentation page of Factory. New here? Read them in this order:
 | [0006](decisions/0006-monorepo-direction.md) | One repository for all applications |
 | [0007](decisions/0007-sign-in-and-permissions.md) | Sign-in and permissions |
 | [0008](decisions/0008-browser-sign-in.md) | OAuth2 Proxy for browser sign-in |
+| [0009](decisions/0009-coding-agent.md) | Coding agent and its container |
 
 ## Research
 
@@ -77,3 +78,4 @@ Every documentation page of Factory. New here? Read them in this order:
 | [Hosting](../experiments/phase3-hosting/README.md) | Which host passes our tests? |
 | [Agent Server](../experiments/phase3-agent-server/README.md) | How does the LangGraph Agent Server protect access? |
 | [BFF](../experiments/phase3-bff/README.md) | Which browser sign-in passes our tests? |
+| [Coding agent](../experiments/phase3-coding-agent/README.md) | Can a coding agent work in a container without network or credentials? |
