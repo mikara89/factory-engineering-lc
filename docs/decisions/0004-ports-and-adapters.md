@@ -55,13 +55,13 @@ Folders marked "Later" are created with their first real code. There are no fold
 
 | Part | May import |
 | --- | --- |
-| `domain` | Its own domain, and Zod |
+| `domain` | Its own domain, Zod, and `node:crypto` for the checksum of a version |
 | `ports` | Domain |
 | `application` | Domain, ports, LangGraph |
 | `adapters` | Ports, domain types, the library of the product |
 | `entry` | All |
 
-Biome checks these directions. A feature does not import the inside of another feature.
+Biome checks these directions. A feature does not import another feature. When a new feature is added, add it to this rule in `biome.json`.
 
 ## Ports
 
