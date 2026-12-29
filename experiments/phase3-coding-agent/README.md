@@ -12,7 +12,7 @@ Issue: [#55](https://github.com/mikara89/factory-engineering-lc/issues/55), step
 
 **Yes.** The agent runs in the Factory process, and only its files and commands are in the container. The model credential never enters the container. This closes the largest open item of the [isolation experiment](../phase1-isolation/README.md#not-proven).
 
-**Recommendation: start with a plain LangChain agent and four small tools of our own.** It passed the same checks as Deep Agents, with fewer packages and much less text in each model call. This differs from the plan in [#55](https://github.com/mikara89/factory-engineering-lc/issues/55), which wanted to try Deep Agents first. The owner decides.
+**Recommendation: start with a plain LangChain agent and four small tools of our own.** It passed the same checks as Deep Agents, with fewer packages and much less text in each model call. This differs from the plan in [#55](https://github.com/mikara89/factory-engineering-lc/issues/55), which wanted to try Deep Agents first. The owner accepted it in [0009](../../docs/decisions/0009-coding-agent.md).
 
 Reconsider Deep Agents when a real task needs a feature that we would otherwise build, for example a summary of a long conversation. The container code stays the same.
 
