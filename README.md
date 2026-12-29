@@ -74,7 +74,7 @@ To save everything, make a backup of the complete database with `pg_dump`. A res
 
 ### Sign in with Microsoft Entra ID
 
-Not yet tested with a real tenant. See [decision 0007](docs/decisions/0007-sign-in-and-permissions.md).
+Tested with a real tenant, on one computer. See [decision 0007](docs/decisions/0007-sign-in-and-permissions.md).
 
 1. In Entra ID, register an application for the Factory API, for one tenant. Keep this registration: a new one gives each user a new ID, and they lose access to their items.
 2. In its manifest, set `requestedAccessTokenVersion` (under `api`) to `2`.
