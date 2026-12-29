@@ -24,7 +24,14 @@ export class EntraDouble {
 
   static async start(): Promise<EntraDouble> {
     const { publicKey, privateKey } = await generateKeyPair("RS256");
-    const keys = JSON.stringify({ keys: [{ ...(await exportJWK(publicKey)), kid: KEY_ID, alg: "RS256", use: "sig" }] });
+    const other = await generateKeyPair("RS256");
+    // Entra ID publishes several keys.
+    const keys = JSON.stringify({
+      keys: [
+        { ...(await exportJWK(publicKey)), kid: KEY_ID, alg: "RS256", use: "sig" },
+        { ...(await exportJWK(other.publicKey)), kid: "key-2", alg: "RS256", use: "sig" },
+      ],
+    });
     const server = createServer((request, response) => {
       response.statusCode = request.url === `/${TENANT}/discovery/v2.0/keys` ? 200 : 404;
       response.setHeader("content-type", "application/json").end(keys);

@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { JWTPayload } from "jose";
+import pg from "pg";
 import { placeholderAnalyst } from "../../adapters/ai/placeholder/placeholder-analyst.js";
 import { EntraDouble } from "../../adapters/sign-in/entra/entra-double.js";
+import { createItemTables } from "../../adapters/storage/postgres/item-tables.js";
 import { type RunningService, startService } from "./service.js";
 import { noDatabase, runSql, TestService } from "./service-harness.js";
 
@@ -102,6 +104,22 @@ describe("service with access tokens", { skip: noDatabase }, () => {
     const old = await call({}, `GET /items/${OLD_ITEM}`);
     assert.equal(old.status, 200, old.text);
     assert.equal(old.json.request, "Old item");
+  });
+
+  test("another process can start while an item changes", async () => {
+    const connectionString = `${process.env.FACTORY_TEST_DATABASE_URL}/${databases.database}`;
+    const starting = new pg.Pool({ connectionString, lock_timeout: 1000 });
+    const changing = new pg.Client({ connectionString });
+    await changing.connect();
+    try {
+      await changing.query("BEGIN");
+      await changing.query("UPDATE factory.items SET problem = problem");
+      await changing.query("UPDATE factory.decisions SET comment = comment");
+      // Fails after one second when it waits for the change.
+      await createItemTables(starting);
+    } finally {
+      await Promise.all([changing.end(), starting.end()]);
+    }
   });
 
   test("another person with the same name cannot reach the item", async () => {
