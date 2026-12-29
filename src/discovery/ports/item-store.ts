@@ -1,5 +1,5 @@
+import type { Decision } from "../domain/decision.js";
 import type { Item } from "../domain/item.js";
-import type { Decision } from "../rules.js";
 
 export interface NewItem {
   readonly id: string;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { placeholderAnalyst } from "./analyst.js";
+import { placeholderAnalyst } from "./placeholder-analyst.js";
 
 test("the placeholder analyses several requests in one process", async () => {
   const analyst = placeholderAnalyst();

@@ -1,7 +1,7 @@
 import type pg from "pg";
+import { type Decision, decisionSchema } from "../../../discovery/domain/decision.js";
 import type { Item, WorkState } from "../../../discovery/domain/item.js";
 import type { ItemChange, NewItem, UserItems, WorkItems } from "../../../discovery/ports/item-store.js";
-import { type Decision, decisionSchema } from "../../../discovery/rules.js";
 import type { PostgresConnections } from "./postgres-connections.js";
 
 /** Adds a job inside the transaction of the client. */

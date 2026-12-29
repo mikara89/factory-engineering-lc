@@ -1,5 +1,6 @@
 // An item is one request of a user. These rules decide what is allowed and what the user sees.
-import type { Decision } from "../rules.js";
+import type { AttemptStatus } from "./attempt.js";
+import type { Decision } from "./decision.js";
 
 /** `pending`: a worker must act, and one job exists. `idle`: nothing to do. `failed`: the last attempt failed. */
 export type WorkState = "pending" | "idle" | "failed";
@@ -17,11 +18,10 @@ export interface Item {
   readonly decision?: Decision;
 }
 
-/** How far the analysis is. Undefined when nothing was saved yet. */
-export type AnalysisStatus = "interrupted" | "waiting-for-decision" | "analysis-failed" | "approved" | "declined";
-export type ItemStatus = Exclude<AnalysisStatus, "interrupted"> | "working" | "failed" | "cancelled";
+export type ItemStatus = Exclude<AttemptStatus, "interrupted"> | "working" | "failed" | "cancelled";
 
-export function statusOf(item: Item, analysis: AnalysisStatus | undefined): ItemStatus {
+/** `analysis` is undefined when nothing was saved yet. */
+export function statusOf(item: Item, analysis: AttemptStatus | undefined): ItemStatus {
   if (item.cancelledAt) {
     return "cancelled";
   }
@@ -55,7 +55,7 @@ export function whyNotCancel(item: Item): string | undefined {
 }
 
 /** Everything that the user sees as failed can be retried. */
-export function whyNotRetry(item: Item, analysis: AnalysisStatus | undefined): string | undefined {
+export function whyNotRetry(item: Item, analysis: AttemptStatus | undefined): string | undefined {
   if (item.cancelledAt) {
     return "the item is cancelled";
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { UserError } from "../../discovery/errors.js";
-import { selectAnalyst } from "../../discovery/select.js";
+import { UserError } from "../../discovery/domain/errors.js";
+import { selectAnalyst } from "../select-analyst.js";
 import { runService } from "./run.js";
 
 try {

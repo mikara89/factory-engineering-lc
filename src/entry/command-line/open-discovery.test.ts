@@ -5,16 +5,22 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
-import { type Analyst, type AnalystInput, modelAnalyst, withNotice } from "./analyst.js";
-import { UserError } from "./errors.js";
-import type { Decision, Proposal } from "./rules.js";
-import { openDiscovery } from "./service.js";
-import { attemptView, historyView, requirementsDocument } from "./views.js";
+import { withNotice } from "../../adapters/ai/analyst-with-notice.js";
+import { ModelAnalyst } from "../../adapters/ai/model-analyst.js";
+import type { Decision } from "../../discovery/domain/decision.js";
+import { UserError } from "../../discovery/domain/errors.js";
+import type { Proposal } from "../../discovery/domain/proposal.js";
+import { requirementsDocument } from "../../discovery/domain/requirements-document.js";
+import type { Analyst, AnalystInput } from "../../discovery/ports/analyst.js";
+import { openDiscovery } from "./open-discovery.js";
+import { attemptView, historyView } from "./views.js";
 
 const root = mkdtempSync(join(tmpdir(), "factory-discovery-"));
 const opened: { close(): void }[] = [];
 after(() => {
-  for (const d of opened) d.close();
+  for (const d of opened) {
+    d.close();
+  }
   rmSync(root, { recursive: true, force: true });
 });
 let count = 0;
@@ -22,7 +28,7 @@ const newDir = () => join(root, String(++count));
 const open = (dir: string, analyst: Analyst) => {
   const d = openDiscovery(dir, analyst);
   opened.push(d);
-  return d;
+  return d.attempts;
 };
 
 const proposal = (over: { summary?: string } = {}): Proposal => ({
@@ -157,7 +163,9 @@ test("attempts are listed newest first and unknown attempts are refused", async 
     (await d.list()).map((x) => x.id),
     [b.id, a.id],
   );
-  for (const id of ["00000000", "../../x", ""]) await assert.rejects(d.show(id), UserError);
+  for (const id of ["00000000", "../../x", ""]) {
+    await assert.rejects(d.show(id), UserError);
+  }
   await assert.rejects(d.start("  ", "owner"), /empty/);
 });
 
@@ -168,7 +176,7 @@ test("a chat model gives a validated proposal with its token use, without tools"
       usage_metadata: { input_tokens: 12, output_tokens: 34, total_tokens: 46 },
     }),
   );
-  const d = open(newDir(), modelAnalyst("fake", model));
+  const d = open(newDir(), new ModelAnalyst("fake", model));
   const { versions } = await d.start("Totals are wrong", "owner");
   assert.deepEqual(versions[0]?.usage, { inputTokens: 12, outputTokens: 34 });
   assert.match(String(model.calls[0]?.messages.at(-1)?.content), /Totals are wrong/);

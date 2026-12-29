@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { SignIn } from "../../access/ports/sign-in.js";
-import { UserError } from "../../discovery/errors.js";
-import { ANALYST } from "../../discovery/rules.js";
+import { ANALYST } from "../../discovery/domain/decision.js";
+import { UserError } from "../../discovery/domain/errors.js";
 
 const MIN_TOKEN_LENGTH = 16;
 const hash = (token: string): string => createHash("sha256").update(token).digest("hex");

@@ -1,7 +1,7 @@
 // A service process with a scripted analyst, for tests only. The request text selects the behavior.
 import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { Analyst } from "../../discovery/analyst.js";
+import type { Analyst } from "../../discovery/ports/analyst.js";
 import { runService } from "./run.js";
 
 const log = process.env.FACTORY_TEST_LOG ?? "";

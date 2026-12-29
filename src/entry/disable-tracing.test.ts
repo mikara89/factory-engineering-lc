@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CallbackManager } from "@langchain/core/callbacks/manager";
-import { disableTracing } from "./tracing.js";
+import { disableTracing } from "./disable-tracing.js";
 
 const NAMES = [
   "LANGSMITH_TRACING_V2",

@@ -18,49 +18,35 @@
       "preset": "recommended",
       "nursery": {
         "noFloatingPromises": "error"
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 10
+          }
+        },
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 40,
+            "skipBlankLines": true
+          }
+        },
+        "useMaxParams": {
+          "level": "error",
+          "options": {
+            "max": 3
+          }
+        }
+      },
+      "style": {
+        "noNestedTernary": "error",
+        "useBlockStatements": "error"
       }
     }
   },
   "overrides": [
-    {
-      "includes": [
-        "src/access/**",
-        "src/adapters/**",
-        "src/entry/**",
-        "src/discovery/application/**",
-        "src/discovery/domain/**",
-        "src/discovery/ports/**"
-      ],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noExcessiveCognitiveComplexity": {
-              "level": "error",
-              "options": {
-                "maxAllowedComplexity": 10
-              }
-            },
-            "noExcessiveLinesPerFunction": {
-              "level": "error",
-              "options": {
-                "maxLines": 40,
-                "skipBlankLines": true
-              }
-            },
-            "useMaxParams": {
-              "level": "error",
-              "options": {
-                "max": 3
-              }
-            }
-          },
-          "style": {
-            "noNestedTernary": "error",
-            "useBlockStatements": "error"
-          }
-        }
-      }
-    },
     {
       "includes": ["**/*.test.ts"],
       "linter": {
@@ -73,26 +59,6 @@
     },
     {
       "includes": ["src/discovery/**", "src/access/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["**/adapters/**", "**/entry/**"],
-                    "message": "A feature does not know its adapters and entry points. See docs/decisions/0004-ports-and-adapters.md."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/discovery/application/**", "src/access/**"],
       "linter": {
         "rules": {
           "style": {
@@ -132,7 +98,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**", "!./*", "!../rules.js", "!zod", "!zod/**"],
+                    "group": ["**", "!./*", "!node:crypto", "!zod", "!zod/**"],
                     "message": "The domain imports only the domain and Zod. See docs/decisions/0004-ports-and-adapters.md."
                   }
                 ]
@@ -152,28 +118,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**", "!./*", "!../domain/*", "!../rules.js"],
+                    "group": ["**", "!./*", "!../domain/*"],
                     "message": "A port imports only the domain. See docs/decisions/0004-ports-and-adapters.md."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/discovery/rules.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["**", "!node:crypto", "!zod", "!zod/**"],
-                    "message": "Rules import only Zod. See docs/decisions/0004-ports-and-adapters.md."
                   }
                 ]
               }

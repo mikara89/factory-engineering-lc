@@ -5,8 +5,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
-import { deepseekAnalyst, readKey } from "./deepseek.js";
-import { proposalSchema } from "./rules.js";
+import { proposalSchema } from "../../../discovery/domain/proposal.js";
+import { DeepSeekAnalyst, readKey } from "./deepseek-analyst.js";
 
 const KEY = "sk-fake-key-for-tests";
 const proposal = { recommendation: "implement", summary: "s", criteria: ["c"], openQuestions: [] };
@@ -16,7 +16,9 @@ async function server(t: TestContext, status: number, body: unknown) {
   const requests: { authorization: string | undefined; body: Record<string, unknown> }[] = [];
   const s = createServer(async (request, response) => {
     let text = "";
-    for await (const chunk of request) text += chunk;
+    for await (const chunk of request) {
+      text += chunk;
+    }
     requests.push({ authorization: request.headers.authorization, body: JSON.parse(text) });
     response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   });
@@ -25,7 +27,7 @@ async function server(t: TestContext, status: number, body: unknown) {
     s.closeAllConnections();
     s.close();
   });
-  return { requests, analyst: deepseekAnalyst(KEY, `http://127.0.0.1:${(s.address() as AddressInfo).port}`) };
+  return { requests, analyst: new DeepSeekAnalyst(KEY, `http://127.0.0.1:${(s.address() as AddressInfo).port}`) };
 }
 const completion = (content: string) => ({
   id: "1",
