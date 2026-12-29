@@ -59,6 +59,7 @@ Every documentation page of Factory. New here? Read them in this order:
 | [0007](decisions/0007-sign-in-and-permissions.md) | Sign-in and permissions |
 | [0008](decisions/0008-browser-sign-in.md) | OAuth2 Proxy for browser sign-in |
 | [0009](decisions/0009-coding-agent.md) | Coding agent and its container |
+| [0010](decisions/0010-dev-environment.md) | Dev environment in Azure (proposed) |
 
 ## Research
 

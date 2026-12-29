@@ -69,7 +69,7 @@ Kubernetes, backup and restore, loss of the database, upgrades while work is wai
 ## Open decisions
 
 - Identity provider for sign-in
-- Where the service runs, and who operates the database
+- Where the service runs in production, and who operates the database. A dev environment is proposed in [0010](0010-dev-environment.md).
 - Model provider for private data. DeepSeek is approved for test requests only ([0002](0002-discovery-model.md)).
 
 ## First service slice

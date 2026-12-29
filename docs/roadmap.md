@@ -21,6 +21,8 @@ We use each part on real work before we build the next one. The [lessons from th
 - New work on sign-in, roles and the browser sign-in ([0007](decisions/0007-sign-in-and-permissions.md), [0008](decisions/0008-browser-sign-in.md))
 - New work on hosting and other runtimes, such as [#28](https://github.com/mikara89/factory-engineering-lc/issues/28)
 
+**One exception:** the small dev environment in [0010](decisions/0010-dev-environment.md), when the owner accepts it.
+
 What exists stays. Bugs and security problems are not paused.
 
 ## Phases
