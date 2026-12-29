@@ -155,6 +155,7 @@ The command-line app trusts the actor name and the local data files. Use it for 
 ## Project tracking
 
 - [Docs index](docs/README.md): all pages
+- [Architecture](docs/architecture.md)
 - [Product direction](docs/product-direction.md)
 - [Engineering instructions](AGENTS.md)
 - [Documentation style](docs/documentation-style.md)
