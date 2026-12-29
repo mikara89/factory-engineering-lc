@@ -6,7 +6,8 @@ import { after, test } from "node:test";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
 import { withNotice } from "../../adapters/ai/analyst-with-notice.js";
-import { ModelAnalyst } from "../../adapters/ai/model-analyst.js";
+import { askChatModel } from "../../adapters/ai/ask-chat-model.js";
+import { AnalystAgent } from "../../discovery/agents/analyst-agent.js";
 import type { Decision } from "../../discovery/domain/decision.js";
 import { UserError } from "../../discovery/domain/errors.js";
 import type { Proposal } from "../../discovery/domain/proposal.js";
@@ -176,7 +177,8 @@ test("a chat model gives a validated proposal with its token use, without tools"
       usage_metadata: { input_tokens: 12, output_tokens: 34, total_tokens: 46 },
     }),
   );
-  const d = open(newDir(), new ModelAnalyst("fake", model));
+  const ask = (instructions: string, input: string) => askChatModel(model, instructions, input);
+  const d = open(newDir(), new AnalystAgent({ name: "fake", ask }));
   const { versions } = await d.start("Totals are wrong", "owner");
   assert.deepEqual(versions[0]?.usage, { inputTokens: 12, outputTokens: 34 });
   assert.match(String(model.calls[0]?.messages.at(-1)?.content), /Totals are wrong/);

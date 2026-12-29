@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { MemorySaver } from "@langchain/langgraph";
 import type { Item } from "../domain/item.js";
 import type { Analyst } from "../ports/analyst.js";
-import { DiscoveryProgress } from "./discovery-progress.js";
+import { DiscoveryProgress } from "../workflow/discovery-progress.js";
 import { ItemWorker } from "./item-worker.js";
 
 const analyst: Analyst = {

@@ -1,9 +1,9 @@
 import type { Item } from "../domain/item.js";
 import type { ItemLock } from "../ports/item-lock.js";
 import type { WorkItems } from "../ports/item-store.js";
-import type { DiscoveryProgress } from "./discovery-progress.js";
-import { nextStep } from "./next-step.js";
-import type { Progress } from "./read-attempt.js";
+import type { DiscoveryProgress } from "../workflow/discovery-progress.js";
+import { nextStep } from "../workflow/next-step.js";
+import type { Progress } from "../workflow/read-attempt.js";
 
 const CANCEL_CHECK_MS = 500;
 

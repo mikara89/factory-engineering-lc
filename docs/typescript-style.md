@@ -31,7 +31,7 @@ Use the simplest form that shows the intent.
 | --- | --- |
 | A rule, a calculation or a conversion | A pure function: the same input gives the same result, with no database, clock or network |
 | Data | A `readonly` type without methods. Return a new value instead of changing the input. |
-| Something that holds a connection, settings or other dependencies | A class with a constructor, for example `DeepSeekAnalyst` or `PostgresItemStore` |
+| Something that holds a connection, settings or other dependencies | A class with a constructor, for example `DeepSeekModel` or `PostgresItemStore` |
 | Something that several products can provide | An interface (port), and one class for each product |
 
 - Decide first with pure functions, then act. Example: `checkDecision()` decides, and the store saves.

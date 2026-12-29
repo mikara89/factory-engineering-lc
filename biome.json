@@ -75,12 +75,129 @@
                       "!node:*/**",
                       "!zod",
                       "!zod/**",
+                      "**/adapters/**",
+                      "**/entry/**",
+                      "**/access/**"
+                    ],
+                    "message": "A feature imports only its own code and Zod. Only its workflow imports LangGraph. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/discovery/application/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./**",
+                      "!../**",
+                      "!node:*",
+                      "!node:*/**",
+                      "!zod",
+                      "!zod/**",
+                      "**/adapters/**",
+                      "**/entry/**",
+                      "**/access/**",
+                      "**/agents/**"
+                    ],
+                    "message": "The application does not know which agent works. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/discovery/application/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./**",
+                      "!../**",
+                      "!node:*",
+                      "!node:*/**",
+                      "!zod",
+                      "!zod/**",
                       "!@langchain/langgraph",
                       "**/adapters/**",
                       "**/entry/**",
                       "**/access/**"
                     ],
                     "message": "A feature imports only its own code, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/discovery/workflow/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./**",
+                      "!../**",
+                      "!node:*",
+                      "!node:*/**",
+                      "!zod",
+                      "!zod/**",
+                      "!@langchain/langgraph",
+                      "**/adapters/**",
+                      "**/entry/**",
+                      "**/access/**",
+                      "**/application/**",
+                      "**/agents/**"
+                    ],
+                    "message": "A workflow imports only the domain, ports and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/discovery/agents/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*", "!../domain/*", "!../ports/*", "!zod"],
+                    "message": "An agent imports only the domain and ports, so it cannot save, decide or continue the work. See docs/decisions/0004-ports-and-adapters.md."
                   }
                 ]
               }
@@ -171,7 +288,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/entry/**", "**/application/**"],
+                    "group": ["**/entry/**", "**/application/**", "**/workflow/**", "**/agents/**"],
                     "message": "An adapter knows only ports and the domain. See docs/decisions/0004-ports-and-adapters.md."
                   }
                 ]

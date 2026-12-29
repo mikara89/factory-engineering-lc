@@ -5,10 +5,10 @@ import { createItemTables } from "../../adapters/storage/postgres/item-tables.js
 import { PostgresConnections } from "../../adapters/storage/postgres/postgres-connections.js";
 import { PostgresItemLock } from "../../adapters/storage/postgres/postgres-item-lock.js";
 import { PostgresItemStore } from "../../adapters/storage/postgres/postgres-item-store.js";
-import { DiscoveryProgress } from "../../discovery/application/discovery-progress.js";
 import { ItemService } from "../../discovery/application/item-service.js";
 import { ItemWorker } from "../../discovery/application/item-worker.js";
 import type { Analyst } from "../../discovery/ports/analyst.js";
+import { DiscoveryProgress } from "../../discovery/workflow/discovery-progress.js";
 import { disableTracing } from "../disable-tracing.js";
 import { buildApi } from "../http/api.js";
 import type { Certificate } from "./certificate.js";

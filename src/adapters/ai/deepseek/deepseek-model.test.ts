@@ -5,11 +5,9 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
-import { proposalSchema } from "../../../discovery/domain/proposal.js";
-import { DeepSeekAnalyst, readKey } from "./deepseek-analyst.js";
+import { DeepSeekModel, readKey } from "./deepseek-model.js";
 
 const KEY = "sk-fake-key-for-tests";
-const proposal = { recommendation: "implement", summary: "s", criteria: ["c"], openQuestions: [] };
 
 /** A local stand-in for the DeepSeek API. No test contacts the real service. */
 async function server(t: TestContext, status: number, body: unknown) {
@@ -27,7 +25,7 @@ async function server(t: TestContext, status: number, body: unknown) {
     s.closeAllConnections();
     s.close();
   });
-  return { requests, analyst: new DeepSeekAnalyst(KEY, `http://127.0.0.1:${(s.address() as AddressInfo).port}`) };
+  return { requests, model: new DeepSeekModel(KEY, `http://127.0.0.1:${(s.address() as AddressInfo).port}`) };
 }
 const completion = (content: string) => ({
   id: "1",
@@ -39,10 +37,9 @@ const completion = (content: string) => ({
 });
 
 test("a call is limited, asks for JSON, has no tools and reports token use", async (t) => {
-  const { analyst, requests } = await server(t, 200, completion(JSON.stringify(proposal)));
-  const { output, usage } = await analyst.propose({ request: "Totals are wrong", comments: [] });
-  assert.deepEqual(proposalSchema.parse(output), proposal);
-  assert.deepEqual(usage, { inputTokens: 100, outputTokens: 20 });
+  const { model, requests } = await server(t, 200, completion("{}"));
+  const answer = await model.ask("Analyse", "Totals are wrong");
+  assert.deepEqual(answer, { text: "{}", usage: { inputTokens: 100, outputTokens: 20 } });
   assert.equal(requests.length, 1);
   assert.equal(requests[0]?.authorization, `Bearer ${KEY}`);
   const { messages, max_tokens, tools, ...rest } = requests[0]?.body ?? {};
@@ -52,22 +49,15 @@ test("a call is limited, asks for JSON, has no tools and reports token use", asy
     [rest.model, rest.response_format, rest.thinking],
     ["deepseek-flash", { type: "json_object" }, { type: "disabled" }],
   );
-  assert.match(JSON.stringify(messages), /Totals are wrong/);
-});
-
-test("blank or cut output is not a proposal", async (t) => {
-  for (const content of ["   ", '{"recommendation": "impl']) {
-    const { analyst } = await server(t, 200, completion(content));
-    assert.equal(
-      proposalSchema.safeParse((await analyst.propose({ request: "r", comments: [] })).output).success,
-      false,
-    );
-  }
+  assert.deepEqual(messages, [
+    { role: "system", content: "Analyse" },
+    { role: "user", content: "Totals are wrong" },
+  ]);
 });
 
 test("a refused call fails without the key in the message", async (t) => {
-  const { analyst } = await server(t, 401, { error: { message: `Authentication failed for ${KEY}` } });
-  await assert.rejects(analyst.propose({ request: "r", comments: [] }), (error: Error) => {
+  const { model } = await server(t, 401, { error: { message: `Authentication failed for ${KEY}` } });
+  await assert.rejects(model.ask("Analyse", "r"), (error: Error) => {
     assert.match(error.message, /DeepSeek call failed: .*\[key\]/s);
     assert.ok(!error.message.includes(KEY));
     return true;
@@ -95,7 +85,7 @@ test("the environment cannot make the client print a request", async (t) => {
     delete process.env.OPENAI_LOG;
   });
   const printed = (["debug", "info", "log"] as const).map((name) => t.mock.method(console, name, () => {}));
-  const { analyst } = await server(t, 200, completion(JSON.stringify(proposal)));
-  await analyst.propose({ request: "Totals are wrong", comments: [] });
+  const { model } = await server(t, 200, completion("{}"));
+  await model.ask("Analyse", "Totals are wrong");
   assert.equal(printed.map((method) => method.mock.callCount()).join(), "0,0,0");
 });
