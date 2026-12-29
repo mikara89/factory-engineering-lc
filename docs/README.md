@@ -23,6 +23,7 @@ Every documentation page of Factory. New here? Read them in this order:
 | Page | Answers |
 | --- | --- |
 | [Product direction](product-direction.md) | What does Factory do, and what not? |
+| [Lessons learned](lessons-learned.md) | What went wrong in the first Factory, and what do we do now? |
 | [Roadmap](roadmap.md) | Which phases exist, and when is each one complete? |
 
 ## Architecture

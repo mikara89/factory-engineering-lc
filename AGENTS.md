@@ -12,6 +12,8 @@ Factory establishes the engineering process and collects evidence for readiness 
 - Prefer LangChain and LangGraph. Use Deep Agents, LangSmith and managed services only when they remove a justified maintenance responsibility.
 - Verify current capabilities against official documentation.
 - Start with a modular monolith. Avoid speculative scaling, abstractions and infrastructure.
+- Use a slice on real work before adding the next feature. See the [lessons from the first Factory](docs/lessons-learned.md).
+- Write each business rule and each fact in one place. Other places call or read it.
 - Keep business rules independent of AI providers. Use deterministic logic where possible.
 - Clarify needs and constraints. Separate requirements from implementation choices. Define verifiable acceptance criteria.
 - Make small changes. Use experiments to resolve uncertainty. Test our integrations and rules, not the frameworks themselves.
