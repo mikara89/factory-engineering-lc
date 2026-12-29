@@ -1,6 +1,6 @@
 {
   "appHost": {
-    "path": "aspire-apphost/apphost.mts",
+    "path": "apphost.mts",
     "language": "typescript/nodejs"
   },
   "sdk": {
@@ -17,7 +17,6 @@
   },
   "packages": {
     "Aspire.Hosting.JavaScript": "17.0.2",
-    "Aspire.Hosting.Docker": "17.0.2",
     "Aspire.Hosting.PostgreSQL": "17.0.2"
   }
 }

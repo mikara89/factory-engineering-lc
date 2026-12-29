@@ -1,4 +1,4 @@
-// Runs the AppHost and checks that Factory keeps its behaviour under Aspire. Usage: node src/check-local.mjs
+// Runs the AppHost and checks that Factory keeps its behaviour under Aspire. Usage: npm run check
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -28,7 +28,10 @@ function client(token) {
   return async (method, path, body) => {
     const response = await fetch(url + path, {
       method,
-      headers: { ...(token && { authorization: `Bearer ${token}` }), ...(body && { "content-type": "application/json" }) },
+      headers: {
+        ...(token && { authorization: `Bearer ${token}` }),
+        ...(body && { "content-type": "application/json" }),
+      },
       ...(body && { body: JSON.stringify(body) }),
     });
     const text = await response.text();

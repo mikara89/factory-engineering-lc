@@ -2,11 +2,12 @@
 
 - Question: can Aspire describe the Factory service once, for local development and for deployment?
 - Date: 29 December 2026
-- Status: local development and Docker Compose are tested. **The decision to adopt Aspire is open and needs the owner.**
+- Status: complete for local development and Docker Compose. Decision: [0005](../decisions/0005-aspire-for-local-development.md)
+- Code: the local part is now in [aspire/](../../aspire/). The Compose part is only in the Git history, in the commit "Test Aspire for local development and generated Compose files".
 
 ## Recommendation
 
-**Use Aspire for local development if the owner accepts the extra tool. Do not select it for deployment yet.**
+**Use Aspire for local development. Do not select it for deployment yet.**
 
 - Locally it replaces the manual database, passwords, test tokens and three terminals with one command.
 - For one server, a handwritten Compose file is probably simpler. The generated file was not safe to use until we corrected it.
@@ -41,9 +42,9 @@ The Factory service needed no change for Aspire.
 
 | Item | Amount |
 | --- | --- |
-| AppHost | 67 lines. The generated Compose file has 76 lines. |
+| AppHost with Compose settings | 67 lines. The generated Compose file has 76 lines. |
 | Local tool files | About 625 MB in `~/.aspire`, and 280 MB in `node_modules` |
-| TypeScript | The AppHost template uses 5.9, not 7. It is a separate package, so Factory keeps version 7. |
+| TypeScript | The template uses 5.9. The adopted version uses 7.1.2, and passes the same local check. |
 | Known vulnerabilities (`npm audit`) | 0 |
 | Releases | From 13.5 to 17.0 between August and November 2026. Expect regular updates. |
 
@@ -57,35 +58,5 @@ The Factory service needed no change for Aspire.
 
 ## Open decisions
 
-- Adopt Aspire for local development?
 - Continue with Azure? Generating files costs nothing. A deployment needs spending approval.
 - Which identity provider? This comes before any remote access.
-
-## Run it
-
-Requires Node.js 24 and Podman 5 or later. Aspire sends usage data by default. The variable below turns this off.
-
-```powershell
-# in the repository root
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build
-
-cd experiments/phase3-aspire
-$env:ASPIRE_CONTAINER_RUNTIME = "podman"
-$env:ASPIRE_CLI_TELEMETRY_OPTOUT = "true"
-npm ci --ignore-scripts
-npm run restore
-npm start
-```
-
-The terminal shows the address of the dashboard. To use the API, read a token with `npx aspire secret get Parameters:ana-token`.
-
-To repeat the tests:
-
-```powershell
-npm run check:local
-
-npm run publish:compose
-podman build -t localhost/factory-aspire-trial:check -f Containerfile ../..
-npm run check:compose
-```
