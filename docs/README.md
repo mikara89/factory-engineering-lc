@@ -77,3 +77,4 @@ Every documentation page of Factory. New here? Read them in this order:
 | [Hosting](../experiments/phase3-hosting/README.md) | Which host passes our tests? |
 | [Agent Server](../experiments/phase3-agent-server/README.md) | How does the LangGraph Agent Server protect access? |
 | [BFF](../experiments/phase3-bff/README.md) | Which browser sign-in passes our tests? |
+| [Coding agent](../experiments/phase3-coding-agent/README.md) | Can a coding agent work in a container without network or credentials? |

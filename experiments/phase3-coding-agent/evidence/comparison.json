@@ -1,0 +1,62 @@
+{
+  "image": "docker.io/library/node:24-slim",
+  "agents": [
+    {
+      "agent": "deep-agent",
+      "result": "candidate",
+      "seconds": 6.5,
+      "modelCalls": 5,
+      "tools": [
+        "ls",
+        "read_file",
+        "write_file",
+        "edit_file",
+        "delete",
+        "glob",
+        "grep",
+        "execute",
+        "task"
+      ],
+      "charactersInEachModelCall": {
+        "instructions": 120,
+        "tools": 10167
+      }
+    },
+    {
+      "agent": "file-tools",
+      "result": "candidate",
+      "seconds": 6.3,
+      "modelCalls": 5,
+      "tools": [
+        "ls",
+        "read_file",
+        "write_file",
+        "edit_file",
+        "delete",
+        "glob",
+        "grep",
+        "execute"
+      ],
+      "charactersInEachModelCall": {
+        "instructions": 120,
+        "tools": 8303
+      }
+    },
+    {
+      "agent": "own-tools",
+      "result": "candidate",
+      "seconds": 6.1,
+      "modelCalls": 5,
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "execute"
+      ],
+      "charactersInEachModelCall": {
+        "instructions": 120,
+        "tools": 1285
+      }
+    }
+  ]
+}
