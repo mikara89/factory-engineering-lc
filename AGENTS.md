@@ -15,6 +15,7 @@ Factory establishes the engineering process and collects evidence for readiness 
 - Keep business rules independent of AI providers. Use deterministic logic where possible.
 - Clarify needs and constraints. Separate requirements from implementation choices. Define verifiable acceptance criteria.
 - Make small changes. Use experiments to resolve uncertainty. Test our integrations and rules, not the frameworks themselves.
+- Follow the [TypeScript style](docs/typescript-style.md). Write for a reader who is new to the code.
 - Record important decisions, alternatives, reasons and evidence.
 
 ## Engineering boundaries

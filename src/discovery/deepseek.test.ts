@@ -86,3 +86,14 @@ test("the key file must exist and hold only a key", (t) => {
   assert.throws(() => readKey(join(dir, "none")), /cannot read/);
   assert.throws(() => readKey(undefined), /FACTORY_DEEPSEEK_KEY_FILE/);
 });
+
+test("the environment cannot make the client print a request", async (t) => {
+  process.env.OPENAI_LOG = "debug";
+  t.after(() => {
+    delete process.env.OPENAI_LOG;
+  });
+  const printed = (["debug", "info", "log"] as const).map((name) => t.mock.method(console, name, () => {}));
+  const { analyst } = await server(t, 200, completion(JSON.stringify(proposal)));
+  await analyst.propose({ request: "Totals are wrong", comments: [] });
+  assert.equal(printed.map((method) => method.mock.callCount()).join(), "0,0,0");
+});

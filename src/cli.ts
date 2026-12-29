@@ -3,9 +3,9 @@ import { writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { parseArgs } from "node:util";
 import { isAction, readDecision } from "./arguments.js";
-import type { Analyst } from "./discovery/analyst.js";
 import { UserError } from "./discovery/errors.js";
 import type { Decision } from "./discovery/rules.js";
+import { selectAnalyst } from "./discovery/select.js";
 
 const USAGE = `Factory Discovery
 
@@ -23,18 +23,6 @@ Options: --actor <name> (default: your system user), --json
 Data: FACTORY_DATA (default: .factory)
 Analyst: FACTORY_ANALYST=placeholder (default) or deepseek
   deepseek needs FACTORY_DEEPSEEK_KEY_FILE. It sends the request and comments to DeepSeek and costs money.`;
-
-/** The external service is used only when the user selects it. */
-async function selectAnalyst(): Promise<Analyst> {
-  const name = process.env.FACTORY_ANALYST ?? "placeholder";
-  if (name === "placeholder") return (await import("./discovery/analyst.js")).placeholderAnalyst();
-  if (name !== "deepseek") throw new UserError(`unknown FACTORY_ANALYST: ${name}`);
-  const { deepseekAnalyst, readKey } = await import("./discovery/deepseek.js");
-  const { withNotice } = await import("./discovery/analyst.js");
-  return withNotice(deepseekAnalyst(readKey(process.env.FACTORY_DEEPSEEK_KEY_FILE)), () =>
-    console.error("Sending the request and comments to DeepSeek. Do not use private data."),
-  );
-}
 
 const COMMANDS = ["start", "list", "show", "history", "approve", "change", "decline", "continue", "export"];
 

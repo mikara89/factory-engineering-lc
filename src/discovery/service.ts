@@ -6,20 +6,16 @@ import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
 import Database from "better-sqlite3";
 import { ATTEMPT_ID as ID } from "../arguments.js";
 import type { Analyst } from "./analyst.js";
+import { type Attempt, readAttempt } from "./attempt.js";
 import { UserError } from "./errors.js";
 import type { Decision } from "./rules.js";
-import { buildDiscovery, event, type Pause, type State } from "./workflow.js";
+import { disableTracing } from "./tracing.js";
+import { buildDiscovery, event } from "./workflow.js";
 
-export type Status = "interrupted" | "waiting-for-decision" | "analysis-failed" | "approved" | "declined";
-export interface Attempt extends Pick<State, "request" | "versions" | "events"> {
-  id: string;
-  status: Status;
-}
+export type { Attempt } from "./attempt.js";
 
 export function openDiscovery(dir: string, analyst: Analyst) {
-  // Requests can be private. External tracing needs owner approval.
-  process.env.LANGSMITH_TRACING = "false";
-  process.env.LANGCHAIN_TRACING_V2 = "false";
+  disableTracing();
   mkdirSync(join(dir, "locks"), { recursive: true });
   const saver = SqliteSaver.fromConnString(join(dir, "discovery.sqlite"));
   const graph = buildDiscovery(analyst, saver);
@@ -27,21 +23,9 @@ export function openDiscovery(dir: string, analyst: Analyst) {
 
   const read = async (id: string) => {
     if (!ID.test(id)) throw new UserError(`invalid attempt id: ${id}`);
-    const snapshot = await graph.getState(config(id));
-    if (!snapshot.createdAt) throw new UserError(`attempt not found: ${id}`);
-    const values = snapshot.values as Partial<State>;
-    const pause = snapshot.tasks.flatMap((t) => t.interrupts).at(0)?.value as Pause | undefined;
-    const status: Status =
-      values.outcome ??
-      (pause === undefined ? "interrupted" : pause.kind === "decision" ? "waiting-for-decision" : "analysis-failed");
-    const attempt: Attempt = {
-      id,
-      status,
-      request: values.request ?? "",
-      versions: values.versions ?? [],
-      events: values.events ?? [],
-    };
-    return { attempt, pause };
+    const found = readAttempt(id, await graph.getState(config(id)));
+    if (!found) throw new UserError(`attempt not found: ${id}`);
+    return found;
   };
 
   /**

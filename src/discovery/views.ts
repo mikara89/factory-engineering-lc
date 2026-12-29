@@ -1,7 +1,7 @@
 import { ACTIONS, example, PROGRAM } from "../arguments.js";
+import type { Attempt } from "./attempt.js";
 import { UserError } from "./errors.js";
 import { digest, type Version } from "./rules.js";
-import type { Attempt } from "./service.js";
 
 /** Requests and model output are untrusted. Remove control characters that could change the terminal. */
 const clean = (text: string) => text.replace(/(?![\n\t])[\p{Cc}\p{Bidi_Control}]/gu, "");
