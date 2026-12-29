@@ -152,6 +152,7 @@ The command-line app trusts the actor name and the local data files. Use it for 
 
 - [Product direction](docs/product-direction.md)
 - [Engineering instructions](AGENTS.md)
+- [Documentation style](docs/documentation-style.md)
 - [Roadmap](docs/roadmap.md)
 - [Decisions](docs/decisions/)
 - [GitHub milestones](https://github.com/mikara89/factory-engineering-lc/milestones)
