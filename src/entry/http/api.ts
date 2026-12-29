@@ -11,6 +11,8 @@ declare module "fastify" {
   }
 }
 
+const READING = ["GET", "HEAD", "OPTIONS"];
+
 export interface ApiParts {
   readonly items: ItemService;
   readonly signIn: SignIn;
@@ -28,6 +30,7 @@ export function buildApi({ items, signIn, certificate, checkHealth }: ApiParts):
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
   });
   reportErrors(app);
+  requireJson(app);
   app.get("/health", async () => {
     await checkHealth();
     return { status: "ok" };
@@ -37,6 +40,19 @@ export function buildApi({ items, signIn, certificate, checkHealth }: ApiParts):
     addItemRoutes(signedIn, items);
   });
   return app;
+}
+
+/**
+ * A browser may send a request of another web page with the session of the user, but it asks the server before it sends
+ * JSON to another origin. Factory never allows that, so the page cannot change anything.
+ */
+function requireJson(app: FastifyInstance): void {
+  app.addHook("onRequest", async (request, reply) => {
+    const isJson = /^application\/json\s*(;|$)/i.test(request.headers["content-type"] ?? "");
+    if (!READING.includes(request.method) && !isJson) {
+      return reply.code(415).send({ error: "send the content type application/json" });
+    }
+  });
 }
 
 function requireSignIn(app: FastifyInstance, signIn: SignIn): void {
