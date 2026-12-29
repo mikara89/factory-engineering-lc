@@ -1,6 +1,6 @@
 # 0004 — Ports and adapters for external systems
 
-- Status: **accepted** by the owner on 29 December 2026. Updated the same day: `workflow/` and `agents/` are separate folders in a feature.
+- Status: **accepted** by the owner on 29 December 2026. Updated the same day: `workflow/` and `agents/` are separate folders in a feature, and the code is in `packages/` and `apps/` ([0006](0006-monorepo-direction.md)).
 - Builds on [0001](0001-minimum-stack.md) and [0003](0003-production-host.md)
 
 ## Problem
@@ -28,7 +28,7 @@ Dependencies point to the domain. The domain does not know that adapters exist. 
 The first level says what Factory does. A new developer must find a feature without knowing the libraries.
 
 ```text
-src/
+packages/factory/src/
   discovery/                 From a request to approved requirements
     domain/                  proposal, decision, attempt, item
     application/             start, decide, cancel and retry an item
@@ -49,8 +49,10 @@ src/
     ci/github-actions/       Later
     storage/postgres/        storage/sqlite/
     queue/pg-boss/           sign-in/
-  entry/                     How work comes in, and the start file
-    http/  command-line/  service/
+  setup/                     Settings that the applications share, such as the selected analyst
+apps/                        How work comes in, and the start files
+  api/                       HTTP API and workers
+  cli/                       Command line
 ```
 
 Folders marked "Later" are created with their first real code. There are no folders with the name `utils`, `helpers` or `common`.
@@ -63,7 +65,8 @@ Folders marked "Later" are created with their first real code. There are no fold
 | `workflow` | Domain, ports, LangGraph |
 | `agents` | Domain, ports |
 | `adapters` | Ports, domain types, the library of the product |
-| `entry` | All |
+| `setup` | All of `packages/factory` |
+| `apps` | The package `factory`, but no other application |
 
 Biome checks these directions. A feature does not import another feature. When a new feature is added, add it to this rule in `biome.json`.
 

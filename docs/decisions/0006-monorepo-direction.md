@@ -1,6 +1,6 @@
 # 0006 — One repository for the Factory applications
 
-- Status: **accepted** by the owner on 29 December 2026 as a direction. Not implemented.
+- Status: **accepted** by the owner on 29 December 2026 as a direction. Workspaces were introduced the same day, earlier than first planned. `web`, `bff` and `contracts` do not exist yet.
 - Builds on [0003](0003-production-host.md) and [0004](0004-ports-and-adapters.md)
 
 ## Problem
@@ -10,7 +10,7 @@ Factory will have a web interface, a BFF (the server part of the web interface, 
 ## Decision
 
 1. Keep all Factory applications in this repository.
-2. Use **npm workspaces**. Introduce them in the first change that adds the web application, not before.
+2. Use **npm workspaces**. They were first planned for the change that adds the web application. The owner moved them forward, so that new work starts in the final structure.
 3. Do not use Turborepo or Nx now. Turborepo is the preferred next step when builds become slow.
 4. This does not split Factory into microservices. It stays one modular backend with one PostgreSQL database.
 
@@ -23,7 +23,7 @@ apps/
   api/          Factory API and workers: one program with two roles, as today
   cli/          Command-line application
 packages/
-  factory/      The present src/ without entry/: discovery, access, adapters, later delivery and evidence
+  factory/      Discovery, access, adapters and setup, later delivery and evidence
   contracts/    Schemas of the HTTP API, used by the API and its clients
 aspire/         Local development. Not a workspace.
 experiments/    Not workspaces. Each keeps its own versions as evidence.
@@ -31,7 +31,8 @@ docs/
 ```
 
 - Create each folder with its first real code.
-- The rules of [0004](0004-ports-and-adapters.md) stay the same inside `packages/factory`. The present `entry/` folders become the applications in `apps/`.
+- The rules of [0004](0004-ports-and-adapters.md) stay the same inside `packages/factory`. `packages/factory` never imports from `apps/`, and an application never imports another one. Biome checks both.
+- The applications import single files of the package, for example `factory/discovery/domain/item.js`. There is no index file that exports everything.
 - `web` and `bff` import `contracts`, never `factory`. They reach Factory only through the API, so its permission checks cannot be avoided.
 - `contracts` contains only what goes over HTTP. It has no rules and does not import `factory`.
 - `aspire/` stays outside, because it is optional and large. A normal installation must not download it.
@@ -40,23 +41,23 @@ docs/
 
 | Event | Action |
 | --- | --- |
-| Now, with one API and one command-line app | Keep the present `src/` |
-| Work on the web application starts | Introduce npm workspaces and move the code, in a separate change without new behavior |
-| Repeated builds or tests of unchanged parts slow down the work | Measure, then try Turborepo |
+| Now, with one API and one command-line app | npm workspaces, moved in a separate change without new behavior |
+| Work on the web application starts | Add `apps/web`, `packages/contracts` and, if needed, `apps/bff` |
+| CI regularly takes more than about five minutes, and much of it is for unchanged packages | Measure, then try Turborepo |
 | Rules between many packages can no longer be checked with Biome | Evaluate Nx |
 
 ## Reasons
 
 - One change can update the API, its schema and its users together, with one review and one CI result.
 - npm workspaces need no new tool. They give one lock file and local links between packages.
-- The present code already has the needed separation. Moving it now adds work and conflicts, and has no user yet.
+- The present code already has the needed separation. The move changes only paths and imports, and it is easiest while no other change is open.
 
 ## Alternatives
 
 | Alternative | Reason not selected |
 | --- | --- |
 | Separate repositories | A change of the API needs several pull requests and published package versions |
-| Workspaces now | No second application needs them. Open work moves the same files. |
+| Workspaces only with the web application | The first plan. The move would then compete with new work on the same files. |
 | Turborepo now | It adds build caching and task order. The complete CI run takes about two minutes. |
 | Nx | More configuration than Factory needs |
 
@@ -64,8 +65,8 @@ docs/
 
 | Risk | Action |
 | --- | --- |
-| npm runs workspace scripts in the listed order, not in the order of dependencies, and has no build cache | List packages before applications. Consider TypeScript project references. |
-| Moving `src/` conflicts with open work | Move it when no other change is open |
+| npm runs workspace scripts in the listed order, not in the order of dependencies, and has no build cache | TypeScript project references (`tsc -b`) build in the order of dependencies and skip unchanged packages. |
+| The move conflicts with open work on `src/` | Move when no other pull request is open. Update other branches afterwards. |
 | A build cache can hide a missing test run | Before Turborepo, decide which verification must always run. Evidence for readiness must name the exact commit. |
 
 ## Open decisions

@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { fileURLToPath } from "node:url";
-import { placeholderAnalyst } from "../../dist/adapters/ai/placeholder/placeholder-analyst.js";
-import { EntraSignIn } from "../../dist/adapters/sign-in/entra/entra-sign-in.js";
-import { startService } from "../../dist/entry/service/service.js";
+import { placeholderAnalyst } from "../../packages/factory/dist/adapters/ai/placeholder/placeholder-analyst.js";
+import { EntraSignIn } from "../../packages/factory/dist/adapters/sign-in/entra/entra-sign-in.js";
+import { startService } from "../../apps/api/dist/service.js";
 import { API, AUTHORITY, CLIENT, CLIENT_SECRET, ISSUER, startProvider, TENANT } from "./provider.mjs";
 import { startRecorder } from "./recorder.mjs";
 

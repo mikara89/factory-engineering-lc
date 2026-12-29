@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "aspire/*", "*.json", "!**/package-lock.json", "!!**/.claude"]
+    "includes": ["packages/**", "apps/**", "aspire/*", "*.json", "!**/package-lock.json", "!!**/.claude"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -58,7 +58,7 @@
       }
     },
     {
-      "includes": ["src/discovery/**"],
+      "includes": ["packages/factory/src/discovery/**"],
       "linter": {
         "rules": {
           "style": {
@@ -76,8 +76,9 @@
                       "!zod",
                       "!zod/**",
                       "**/adapters/**",
-                      "**/entry/**",
-                      "**/access/**"
+                      "**/setup/**",
+                      "**/access/**",
+                      "**/apps/**"
                     ],
                     "message": "A feature imports only its own code and Zod. Only its workflow imports LangGraph. See docs/decisions/0004-ports-and-adapters.md."
                   }
@@ -89,7 +90,7 @@
       }
     },
     {
-      "includes": ["src/discovery/application/**"],
+      "includes": ["packages/factory/src/discovery/application/**"],
       "linter": {
         "rules": {
           "style": {
@@ -107,9 +108,10 @@
                       "!zod",
                       "!zod/**",
                       "**/adapters/**",
-                      "**/entry/**",
+                      "**/setup/**",
                       "**/access/**",
-                      "**/agents/**"
+                      "**/agents/**",
+                      "**/apps/**"
                     ],
                     "message": "The application does not know which agent works. See docs/decisions/0004-ports-and-adapters.md."
                   }
@@ -121,7 +123,7 @@
       }
     },
     {
-      "includes": ["src/discovery/application/**/*.test.ts"],
+      "includes": ["packages/factory/src/discovery/application/**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -140,8 +142,9 @@
                       "!zod/**",
                       "!@langchain/langgraph",
                       "**/adapters/**",
-                      "**/entry/**",
-                      "**/access/**"
+                      "**/setup/**",
+                      "**/access/**",
+                      "**/apps/**"
                     ],
                     "message": "A feature imports only its own code, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
                   }
@@ -153,7 +156,7 @@
       }
     },
     {
-      "includes": ["src/discovery/workflow/**"],
+      "includes": ["packages/factory/src/discovery/workflow/**"],
       "linter": {
         "rules": {
           "style": {
@@ -172,10 +175,11 @@
                       "!zod/**",
                       "!@langchain/langgraph",
                       "**/adapters/**",
-                      "**/entry/**",
+                      "**/setup/**",
                       "**/access/**",
                       "**/application/**",
-                      "**/agents/**"
+                      "**/agents/**",
+                      "**/apps/**"
                     ],
                     "message": "A workflow imports only the domain, ports and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
                   }
@@ -187,7 +191,7 @@
       }
     },
     {
-      "includes": ["src/discovery/agents/**", "!**/*.test.ts"],
+      "includes": ["packages/factory/src/discovery/agents/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -207,7 +211,7 @@
       }
     },
     {
-      "includes": ["src/access/**"],
+      "includes": ["packages/factory/src/access/**"],
       "linter": {
         "rules": {
           "style": {
@@ -226,8 +230,9 @@
                       "!zod/**",
                       "!@langchain/langgraph",
                       "**/adapters/**",
-                      "**/entry/**",
-                      "**/discovery/**"
+                      "**/setup/**",
+                      "**/discovery/**",
+                      "**/apps/**"
                     ],
                     "message": "A feature imports only its own code, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
                   }
@@ -239,7 +244,7 @@
       }
     },
     {
-      "includes": ["src/discovery/domain/**", "!**/*.test.ts"],
+      "includes": ["packages/factory/src/discovery/domain/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -259,7 +264,7 @@
       }
     },
     {
-      "includes": ["src/discovery/ports/**", "src/access/ports/**"],
+      "includes": ["packages/factory/src/discovery/ports/**", "packages/factory/src/access/ports/**"],
       "linter": {
         "rules": {
           "style": {
@@ -279,7 +284,7 @@
       }
     },
     {
-      "includes": ["src/adapters/**"],
+      "includes": ["packages/factory/src/adapters/**"],
       "linter": {
         "rules": {
           "style": {
@@ -288,8 +293,67 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/entry/**", "**/application/**", "**/workflow/**", "**/agents/**"],
+                    "group": [
+                      "**/setup/**",
+                      "**/application/**",
+                      "**/workflow/**",
+                      "**/agents/**",
+                      "**/apps/**",
+                      "factory-api/**",
+                      "factory-cli/**",
+                      "factory-api",
+                      "factory-cli"
+                    ],
                     "message": "An adapter knows only ports and the domain. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/factory/src/setup/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/apps/**", "factory-api", "factory-api/**", "factory-cli", "factory-cli/**"],
+                    "message": "The factory package does not know the applications. See docs/decisions/0006-monorepo-direction.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/packages/**",
+                      "**/apps/**",
+                      "factory-api",
+                      "factory-api/**",
+                      "factory-cli",
+                      "factory-cli/**",
+                      "**/api/src/**",
+                      "**/cli/src/**"
+                    ],
+                    "message": "An application imports the factory package by its name, and no other application. See docs/decisions/0006-monorepo-direction.md."
                   }
                 ]
               }

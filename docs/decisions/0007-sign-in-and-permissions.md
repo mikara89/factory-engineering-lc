@@ -26,7 +26,7 @@ Factory accepts access tokens and does not manage accounts. The first identity p
 6. The API accepts connections from other computers only with real sign-in.
 7. When the keys of the identity provider cannot be read, nobody gets access.
 
-Only `src/adapters/sign-in/entra/` knows the claims of Entra ID.
+Only `packages/factory/src/adapters/sign-in/entra/` knows the claims of Entra ID.
 
 ## Reasons
 
