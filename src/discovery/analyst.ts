@@ -63,7 +63,13 @@ export const withNotice = (analyst: Analyst, notify: () => void): Analyst => ({
 
 /** Placeholder until the owner selects a provider. It repeats the request in the right form and analyses nothing. */
 export function placeholderAnalyst(): Analyst {
-  const model = fakeModel().respond((messages) => {
+  const name = "placeholder (no real analysis)";
+  // A fake model answers only once, and a worker analyses many items.
+  return { name, propose: (input) => modelAnalyst(name, echoModel()).propose(input) };
+}
+
+function echoModel(): BaseChatModel {
+  return fakeModel().respond((messages) => {
     const { request, comments } = JSON.parse(String(messages.at(-1)?.content)) as AnalystInput;
     return new AIMessage(
       JSON.stringify({
@@ -77,5 +83,4 @@ export function placeholderAnalyst(): Analyst {
       } satisfies Proposal),
     );
   });
-  return modelAnalyst("placeholder (no real analysis)", model);
 }
