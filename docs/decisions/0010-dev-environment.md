@@ -4,7 +4,7 @@
 
 **On this page:** [Problem](#problem) · [Decision](#decision) · [Rules](#rules) · [Reasons](#reasons) · [Alternatives](#alternatives) · [Accepted limits](#accepted-limits) · [Work before the first deployment](#work-before-the-first-deployment) · [Not verified](#not-verified)
 
-- Status: **proposed**. The owner has not accepted it yet.
+- Status: **accepted** by the owner on 29 December 2026. The spending is not approved yet.
 - Builds on [0003](0003-production-host.md) and [0007](0007-sign-in-and-permissions.md)
 
 ## Problem
