@@ -183,8 +183,9 @@ export class TestService {
   }
 
   /** Example of a route: `GET /items`. */
-  async call(user: User | undefined, route: string, body?: object): Promise<Answer> {
+  async call(user: User | undefined, route: string, content?: object): Promise<Answer> {
     const [method = "", path = ""] = route.split(" ");
+    const body = content ?? (method === "POST" ? {} : undefined);
     const response = await fetch(`${this.#api?.address}${path}`, {
       method,
       headers: {

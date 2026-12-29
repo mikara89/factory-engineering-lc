@@ -66,7 +66,7 @@ To stop a process, send SIGTERM or press Ctrl+C. It takes no new work and lets a
 | `GET /items/<id>/requirements` | Approved requirements as Markdown |
 | `GET /health` | Checks the database. Needs no sign-in. |
 
-Each request needs the header `Authorization: Bearer <token>`. The user of the token is recorded as the person who decided. A user can reach only their own items. The answer is 401 without a valid token, and 403 when the account or application has no access to Factory.
+Each request needs the header `Authorization: Bearer <token>`. Each `POST` needs the content type `application/json`, and `{}` as content when there is nothing to send. Otherwise the answer is 415. The user of the token is recorded as the person who decided. A user can reach only their own items. The answer is 401 without a valid token, and 403 when the account or application has no access to Factory.
 
 A failed analysis is tried at most three times. With DeepSeek, each try can cost money.
 
