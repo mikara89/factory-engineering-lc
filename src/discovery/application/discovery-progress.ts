@@ -1,13 +1,19 @@
 import { type BaseCheckpointSaver, Command } from "@langchain/langgraph";
-import type { Analyst } from "../analyst.js";
-import { readAttempt } from "../attempt.js";
-import type { Item } from "../domain/item.js";
-import { buildDiscovery, event } from "../workflow.js";
-import type { Progress, Step } from "./next-step.js";
+import type { Analyst } from "../ports/analyst.js";
+import type { Step } from "./next-step.js";
+import { type Progress, readAttempt } from "./read-attempt.js";
+import { buildDiscovery, newEvent } from "./workflow.js";
 
 type Discovery = ReturnType<typeof buildDiscovery>;
 
-/** Reads and continues the saved Discovery workflow of an item. */
+/** The request that a workflow works on. */
+export interface Subject {
+  readonly id: string;
+  readonly owner: string;
+  readonly request: string;
+}
+
+/** Reads and continues the saved Discovery workflow of a request. */
 export class DiscoveryProgress {
   readonly #graph: Discovery;
 
@@ -19,22 +25,18 @@ export class DiscoveryProgress {
     return readAttempt(id, await this.#graph.getState(this.#configOf(id)));
   }
 
-  /** Throws when the step does not succeed, so that the queue counts a failed attempt. */
-  async perform(item: Item, step: Step, signal: AbortSignal): Promise<void> {
-    await this.#graph.invoke(this.#inputOf(item, step), { ...this.#configOf(item.id), signal });
-    const progress = await this.read(item.id);
-    if (progress?.pause?.kind === "analysis-failed") {
-      throw new Error(progress.pause.why);
-    }
-    if (progress?.attempt.events.at(-1)?.type === "decision-rejected") {
-      throw new Error("a saved decision was rejected");
-    }
+  /** Runs until a person must act. A failed analysis and a rejected decision are saved, not thrown. */
+  async perform(subject: Subject, step: Step, signal?: AbortSignal): Promise<void> {
+    await this.#graph.invoke(this.#inputOf(subject, step), {
+      ...this.#configOf(subject.id),
+      ...(signal && { signal }),
+    });
   }
 
-  #inputOf(item: Item, step: Step): Parameters<Discovery["invoke"]>[0] {
+  #inputOf({ request, owner }: Subject, step: Step): Parameters<Discovery["invoke"]>[0] {
     switch (step.kind) {
       case "start":
-        return { request: item.request, events: [event("requested", item.owner)] };
+        return { request, events: [newEvent("requested", owner)] };
       case "continue":
         return null;
       case "analyse-again":

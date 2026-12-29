@@ -6,11 +6,11 @@ import { createItemTables } from "../../adapters/storage/postgres/item-tables.js
 import { PostgresConnections } from "../../adapters/storage/postgres/postgres-connections.js";
 import { PostgresItemLock } from "../../adapters/storage/postgres/postgres-item-lock.js";
 import { PostgresItemStore } from "../../adapters/storage/postgres/postgres-item-store.js";
-import type { Analyst } from "../../discovery/analyst.js";
 import { DiscoveryProgress } from "../../discovery/application/discovery-progress.js";
 import { ItemService } from "../../discovery/application/item-service.js";
 import { ItemWorker } from "../../discovery/application/item-worker.js";
-import { disableTracing } from "../../discovery/tracing.js";
+import type { Analyst } from "../../discovery/ports/analyst.js";
+import { disableTracing } from "../disable-tracing.js";
 import { buildApi } from "../http/api.js";
 
 export interface ServiceSettings {

@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { Attempt } from "./discovery/service.js";
+import type { Attempt } from "../../discovery/domain/attempt.js";
 
 const root = mkdtempSync(join(tmpdir(), "factory-cli-"));
 after(() => rmSync(root, { recursive: true, force: true }));
-const cli = fileURLToPath(new URL("./cli.js", import.meta.url));
+const cli = fileURLToPath(new URL("../../cli.js", import.meta.url));
 
 function runner(name: string) {
   const env = { ...process.env, FACTORY_ANALYST: "placeholder", FACTORY_DATA: join(root, name) };
@@ -22,7 +22,9 @@ function runner(name: string) {
   const factory = (...args: string[]) => run([cli, ...args]);
   const attempt = async (...args: string[]): Promise<Attempt> => {
     const { code, stdout, stderr } = await factory(...args, "--json");
-    if (code !== 0) throw new Error(stderr);
+    if (code !== 0) {
+      throw new Error(stderr);
+    }
     return JSON.parse(stdout) as Attempt;
   };
   return { env, run, factory, attempt };
@@ -46,7 +48,7 @@ describe("command line", { concurrency: 4 }, () => {
 
   test("work continues after the process is killed during analysis", async () => {
     const { env, factory, attempt } = runner("killed");
-    const service = new URL("./discovery/service.js", import.meta.url).href;
+    const service = new URL("./open-discovery.js", import.meta.url).href;
     const child = spawn(
       process.execPath,
       [
@@ -56,7 +58,7 @@ describe("command line", { concurrency: 4 }, () => {
       import { openDiscovery } from ${JSON.stringify(service)};
       const d = openDiscovery(process.env.FACTORY_DATA, { name: "stuck", propose: () => { console.log("analysing"); return new Promise(() => {}); } });
       setInterval(() => {}, 1000);
-      await d.start("Totals are wrong", "owner");`,
+      await d.attempts.start("Totals are wrong", "owner");`,
       ],
       { env },
     );

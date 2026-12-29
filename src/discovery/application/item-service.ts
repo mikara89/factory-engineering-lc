@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { Attempt } from "../attempt.js";
+import type { Attempt } from "../domain/attempt.js";
+import { checkDecision, type Decision } from "../domain/decision.js";
 import { type Item, type ItemStatus, statusOf, whyNotCancel, whyNotDecide, whyNotRetry } from "../domain/item.js";
+import { requirementsDocument } from "../domain/requirements-document.js";
 import type { ItemChange, UserItems } from "../ports/item-store.js";
-import { checkDecision, type Decision } from "../rules.js";
-import { requirementsDocument } from "../views.js";
 import type { DiscoveryProgress } from "./discovery-progress.js";
 import { ItemNotFound, NotAllowedNow } from "./errors.js";
 

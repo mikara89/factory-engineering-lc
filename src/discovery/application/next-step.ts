@@ -1,11 +1,6 @@
-import type { Attempt } from "../attempt.js";
-import type { Decision } from "../rules.js";
-import type { Pause } from "../workflow.js";
+import type { Decision } from "../domain/decision.js";
+import type { Progress } from "./read-attempt.js";
 
-export interface Progress {
-  readonly attempt: Attempt;
-  readonly pause: Pause | undefined;
-}
 export type Step =
   | { readonly kind: "start" }
   | { readonly kind: "continue" }

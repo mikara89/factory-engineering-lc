@@ -3,10 +3,21 @@ import type { ItemLock } from "../ports/item-lock.js";
 import type { WorkItems } from "../ports/item-store.js";
 import type { DiscoveryProgress } from "./discovery-progress.js";
 import { nextStep } from "./next-step.js";
+import type { Progress } from "./read-attempt.js";
 
 const CANCEL_CHECK_MS = 500;
 
 const hasWork = (item: Item | undefined): item is Item => item?.work === "pending" && !item.cancelledAt;
+
+/** The queue counts an error as a failed attempt. */
+function throwIfFailed(progress: Progress | undefined): void {
+  if (progress?.pause?.kind === "analysis-failed") {
+    throw new Error(progress.pause.why);
+  }
+  if (progress?.attempt.events.at(-1)?.type === "decision-rejected") {
+    throw new Error("a saved decision was rejected");
+  }
+}
 
 /** Does the requested work of one item, until a person must decide. It is safe to repeat. */
 export class ItemWorker {
@@ -53,7 +64,9 @@ export class ItemWorker {
     while (step) {
       signal.throwIfAborted();
       await this.#progress.perform(item, step, signal);
-      step = nextStep(await this.#progress.read(item.id), item.decision);
+      const progress = await this.#progress.read(item.id);
+      throwIfFailed(progress);
+      step = nextStep(progress, item.decision);
     }
   }
 

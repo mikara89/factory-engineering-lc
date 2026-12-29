@@ -1,6 +1,6 @@
 import { TestSignIn } from "../../adapters/sign-in/test-sign-in.js";
-import type { Analyst } from "../../discovery/analyst.js";
-import { UserError } from "../../discovery/errors.js";
+import { UserError } from "../../discovery/domain/errors.js";
+import type { Analyst } from "../../discovery/ports/analyst.js";
 import { readPort } from "./port.js";
 import { type RunningService, startService } from "./service.js";
 

@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Status } from "../attempt.js";
-import type { Pause } from "../workflow.js";
+import type { AttemptStatus, Pause } from "../domain/attempt.js";
 import { nextStep } from "./next-step.js";
 
-const progress = (status: Status, pause?: Pause) => ({
+const progress = (status: AttemptStatus, pause?: Pause) => ({
   attempt: { id: "1", status, request: "", versions: [], events: [] },
   pause,
 });

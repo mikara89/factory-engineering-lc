@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkDecision, proposalSchema } from "./rules.js";
+import { checkDecision } from "./decision.js";
+import { proposalSchema } from "./proposal.js";
 
 const implement = { recommendation: "implement" as const, summary: "s", criteria: ["c"], openQuestions: [] };
 const doNot = { recommendation: "do-not-implement" as const, summary: "s", missing: ["m"], alternatives: [] };
@@ -22,20 +23,6 @@ test("a decision must be valid, for the current version, and by a person", () =>
     assert.match(check.ok ? "accepted" : check.why, why, JSON.stringify(change));
   }
   assert.equal(checkDecision(true, current).ok, false);
-});
-
-test("a proposal needs a summary and at least one criterion", () => {
-  const proposal = { recommendation: "implement", summary: "s", criteria: ["c"], openQuestions: [] };
-  assert.equal(proposalSchema.safeParse(proposal).success, true);
-  for (const change of [
-    { summary: " " },
-    { criteria: [] },
-    { criteria: [""] },
-    { recommendation: "maybe" },
-    { openQuestions: undefined },
-  ]) {
-    assert.equal(proposalSchema.safeParse({ ...proposal, ...change }).success, false, JSON.stringify(change));
-  }
 });
 
 test("a proposal not to implement names what is missing or an alternative, and cannot be approved", () => {

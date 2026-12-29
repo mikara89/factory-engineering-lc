@@ -1,4 +1,4 @@
-import { UserError } from "../../discovery/errors.js";
+import { UserError } from "../../discovery/domain/errors.js";
 
 const DEFAULT_PORT = 3000;
 const MAX_PORT = 65_535;

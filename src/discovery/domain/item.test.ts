@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type AnalysisStatus, type Item, statusOf, whyNotCancel, whyNotDecide, whyNotRetry } from "./item.js";
+import type { AttemptStatus } from "./attempt.js";
+import { type Item, statusOf, whyNotCancel, whyNotDecide, whyNotRetry } from "./item.js";
 
 const item = (changes: Partial<Item> = {}): Item => ({
   id: "1",
@@ -14,7 +15,7 @@ const decision = (action: "approve" | "change" | "decline") => ({ actor: "ana", 
 const cancelled = item({ cancelledAt: new Date(0), work: "pending" });
 
 test("the status follows cancel, then work, then the analysis", () => {
-  const cases: [Item, AnalysisStatus | undefined, string][] = [
+  const cases: [Item, AttemptStatus | undefined, string][] = [
     [cancelled, "waiting-for-decision", "cancelled"],
     [item({ work: "pending" }), undefined, "working"],
     [item({ work: "pending" }), "analysis-failed", "working"],
@@ -45,7 +46,7 @@ test("a final decision cannot be cancelled, also before a worker applies it", ()
 });
 
 test("everything that is shown as failed can be retried, and nothing else", () => {
-  const analyses: (AnalysisStatus | undefined)[] = [
+  const analyses: (AttemptStatus | undefined)[] = [
     undefined,
     "interrupted",
     "waiting-for-decision",

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MemorySaver } from "@langchain/langgraph";
-import type { Analyst } from "../analyst.js";
 import type { Item } from "../domain/item.js";
+import type { Analyst } from "../ports/analyst.js";
 import { DiscoveryProgress } from "./discovery-progress.js";
 import { ItemWorker } from "./item-worker.js";
 
