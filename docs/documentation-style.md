@@ -61,7 +61,7 @@ Update the docs in the same pull request as the change.
 
 | Change | Update |
 | --- | --- |
-| Command, setting, API or requirement | [README](../README.md) |
+| Command, setting, API or requirement | The page in [guides](guides/). The main [README](../README.md) stays short. |
 | Steps or folders of a feature | The `README.md` of the feature, and its diagram |
 | Program, database, external system or main component | [Architecture](architecture.md) and its C4 diagrams |
 | Important decision | A new record in [decisions](decisions/). When it replaces an old one, link both. |

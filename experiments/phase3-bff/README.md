@@ -41,7 +41,7 @@ node browser.mjs oauth2-proxy
 
 ## Run with a real Entra ID tenant
 
-Needs the registration of the Factory API from the [main README](../../README.md#sign-in-with-microsoft-entra-id), and a second one for the web application:
+Needs the registration of the Factory API from the [Entra ID guide](../../docs/guides/entra-id.md), and a second one for the web application:
 
 1. Register an application for one tenant, with the platform "Web" and the redirect address `http://localhost:4180/oauth2/callback`.
 2. Give it the delegated permission `access_as_user` of the Factory API.

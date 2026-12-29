@@ -2,10 +2,21 @@
 
 Every documentation page of Factory. New here? Read them in this order:
 
-1. [Main README](../README.md): what Factory is, and how to run it
+1. [Main README](../README.md): what Factory is, and how to try it
 2. [Product direction](product-direction.md): why we build it
 3. [Architecture](architecture.md): how the parts work together
 4. [Discovery](../packages/factory/src/discovery/README.md): the first feature, and where its code is
+
+## Guides
+
+| Page | I want to |
+| --- | --- |
+| [Command-line app](guides/command-line-app.md) | Use Discovery alone, on one computer |
+| [DeepSeek](guides/deepseek.md) | Use a real AI model |
+| [Service](guides/service.md) | Run the API for several users |
+| [Microsoft Entra ID](guides/entra-id.md) | Sign in with company accounts |
+| [Aspire](guides/aspire.md) | Start everything with one command |
+| [Development](guides/development.md) | Change the code |
 
 ## Product
 
