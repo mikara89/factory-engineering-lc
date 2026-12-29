@@ -29,10 +29,18 @@ const stateSchema = new StateSchema({
 });
 export type State = typeof stateSchema.State;
 
-export const newEvent = (type: Event["type"], actor: string, extra: Pick<Event, "version" | "detail"> = {}): Event => ({
+type By = Pick<Event, "actor" | "actorName">;
+const BY_ANALYST: By = { actor: ANALYST };
+
+export const newEvent = (
+  type: Event["type"],
+  { actor, actorName }: By,
+  extra: Pick<Event, "version" | "detail"> = {},
+): Event => ({
   at: new Date().toISOString(),
   type,
   actor,
+  ...(actorName !== undefined && { actorName }),
   ...extra,
 });
 
@@ -49,11 +57,11 @@ export function buildDiscovery(analyst: Analyst, checkpointer: BaseCheckpointSav
 async function analyse(analyst: Analyst, state: State) {
   const result = await newVersion(analyst, state);
   if (typeof result === "string") {
-    const events = [newEvent("analysis-failed", ANALYST, { detail: result })];
+    const events = [newEvent("analysis-failed", BY_ANALYST, { detail: result })];
     return new Command({ goto: "analysisFailed", update: { events } });
   }
   const { version, proposal } = result;
-  const events = [newEvent("proposed", ANALYST, { version, detail: proposal.recommendation })];
+  const events = [newEvent("proposed", BY_ANALYST, { version, detail: proposal.recommendation })];
   return new Command({ goto: "decide", update: { versions: [result], events } });
 }
 
@@ -90,11 +98,11 @@ function waitForDecision(state: State) {
   const input: unknown = interrupt({ kind: "decision", version } satisfies Pause);
   const check = checkDecision(input, current);
   if (!check.ok) {
-    const events = [newEvent("decision-rejected", actorOf(input), { detail: check.why })];
+    const events = [newEvent("decision-rejected", { actor: actorOf(input) }, { detail: check.why })];
     return new Command({ goto: "decide", update: { events } });
   }
-  const { action, actor, comment } = check.decision;
-  const events = [newEvent(action, actor, { version, detail: comment })];
+  const { action, comment } = check.decision;
+  const events = [newEvent(action, check.decision, { version, detail: comment })];
   if (action === "change") {
     return new Command({ goto: "analyse", update: { events } });
   }

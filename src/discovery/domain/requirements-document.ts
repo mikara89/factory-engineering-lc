@@ -1,4 +1,4 @@
-import type { Attempt } from "./attempt.js";
+import type { Attempt, Event } from "./attempt.js";
 import { UserError } from "./errors.js";
 import { bulletList, removeControlCharacters } from "./plain-text.js";
 import { digest } from "./proposal.js";
@@ -19,7 +19,7 @@ export function requirementsDocument(attempt: Attempt): string {
     "",
     `- Attempt: ${attempt.id}`,
     `- Version: ${version.version}`,
-    `- Approved by: ${approval.actor}, ${approval.at}`,
+    `- Approved by: ${personOf(approval)}, ${approval.at}`,
     ...(approval.detail ? [`- Comment: ${approval.detail}`] : []),
     `- Analyst: ${version.analyst}`,
     `- SHA-256 of the version: ${digest(version)}`,
@@ -34,5 +34,9 @@ export function requirementsDocument(attempt: Attempt): string {
   ];
   return removeControlCharacters(lines.join("\n"));
 }
+
+/** Names can change and are not unique, so the ID is always there. */
+const personOf = ({ actor, actorName }: Event): string =>
+  actorName === undefined || actorName === actor ? actor : `${actorName} (${actor})`;
 
 const section = (title: string, lines: string[]): string[] => ["", `## ${title}`, "", ...lines];

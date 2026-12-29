@@ -7,7 +7,9 @@ export type WorkState = "pending" | "idle" | "failed";
 
 export interface Item {
   readonly id: string;
+  /** The ID of the person who asked. */
   readonly owner: string;
+  readonly ownerName?: string;
   readonly request: string;
   readonly createdAt: Date;
   readonly cancelledAt?: Date;

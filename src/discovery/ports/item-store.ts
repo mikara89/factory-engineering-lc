@@ -4,6 +4,7 @@ import type { Item } from "../domain/item.js";
 export interface NewItem {
   readonly id: string;
   readonly owner: string;
+  readonly ownerName: string;
   readonly request: string;
 }
 

@@ -41,7 +41,7 @@ $env:FACTORY_DEEPSEEK_KEY_FILE = "<path to the key file>"
 
 ## Use the Discovery service
 
-The service stores everything in PostgreSQL. It accepts connections from the same computer only, because sign-in is for tests. Use test requests only.
+The service stores everything in PostgreSQL. By default, sign-in is for tests, and the service accepts connections from the same computer only. Use test requests only.
 
 Start PostgreSQL 17, for example with Podman. Then set the variables in PowerShell and start the service. Each user needs a token with at least 16 characters:
 
@@ -66,11 +66,32 @@ To stop a process, send SIGTERM or press Ctrl+C. It takes no new work and lets a
 | `GET /items/<id>/requirements` | Approved requirements as Markdown |
 | `GET /health` | Checks the database. Needs no sign-in. |
 
-Each request needs the header `Authorization: Bearer <token>`. The user of the token is recorded as the person who decided. A user can reach only their own items.
+Each request needs the header `Authorization: Bearer <token>`. The user of the token is recorded as the person who decided. A user can reach only their own items. The answer is 401 without a valid token, and 403 when the account or application has no access to Factory.
 
 A failed analysis is tried at most three times. With DeepSeek, each try can cost money.
 
 To save everything, make a backup of the complete database with `pg_dump`. A restored backup continues waiting and unfinished items.
+
+### Sign in with Microsoft Entra ID
+
+Not yet tested with a real tenant. See [decision 0007](docs/decisions/0007-sign-in-and-permissions.md).
+
+1. In Entra ID, register an application for the Factory API, for one tenant. Keep this registration: a new one gives each user a new ID, and they lose access to their items.
+2. In its manifest, set `requestedAccessTokenVersion` (under `api`) to `2`.
+3. Add the scope `access_as_user`, and the app role `factory.user` for users and groups. Assign the role to the people who may use Factory.
+4. Register each application that calls the API, and give it the scope. Let it also request `profile`, so that the token contains the name of the user.
+
+Then start the service with these variables instead of `FACTORY_TEST_USERS`:
+
+| Variable | Value |
+| --- | --- |
+| `FACTORY_SIGN_IN` | `entra` |
+| `FACTORY_ENTRA_TENANT_ID` | ID of the tenant |
+| `FACTORY_ENTRA_API_ID` | Client ID of the Factory API |
+| `FACTORY_ENTRA_CLIENT_IDS` | Client IDs of the applications that may call the API, separated by commas |
+| `FACTORY_HOST` | Optional. Address on which the API accepts connections. The default is `127.0.0.1`. |
+
+The service uses HTTP. Before you use it on a network, put a proxy with TLS in front of it.
 
 ### Start everything with Aspire
 
