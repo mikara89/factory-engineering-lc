@@ -13,7 +13,9 @@ export async function selectAnalyst(): Promise<Analyst> {
   if (name !== "deepseek") {
     throw new UserError(`unknown FACTORY_ANALYST: ${name}`);
   }
-  const { DeepSeekAnalyst, readKey } = await import("../adapters/ai/deepseek/deepseek-analyst.js");
+  const { DeepSeekModel, readKey } = await import("../adapters/ai/deepseek/deepseek-model.js");
+  const { AnalystAgent } = await import("../discovery/agents/analyst-agent.js");
   const { withNotice } = await import("../adapters/ai/analyst-with-notice.js");
-  return withNotice(new DeepSeekAnalyst(readKey(process.env.FACTORY_DEEPSEEK_KEY_FILE)), warn);
+  const model = new DeepSeekModel(readKey(process.env.FACTORY_DEEPSEEK_KEY_FILE));
+  return withNotice(new AnalystAgent(model), warn);
 }

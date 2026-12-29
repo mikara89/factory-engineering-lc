@@ -1,6 +1,6 @@
 # 0004 — Ports and adapters for external systems
 
-- Status: **accepted** by the owner on 29 December 2026
+- Status: **accepted** by the owner on 29 December 2026. Updated the same day: `workflow/` and `agents/` are separate folders in a feature.
 - Builds on [0001](0001-minimum-stack.md) and [0003](0003-production-host.md)
 
 ## Problem
@@ -31,8 +31,10 @@ The first level says what Factory does. A new developer must find a feature with
 src/
   discovery/                 From a request to approved requirements
     domain/                  proposal, decision, attempt, item
-    application/             start, decide, cancel and retry an item; the workflow
-    ports/                   analyst, item store, item lock, attempt store
+    application/             start, decide, cancel and retry an item
+    workflow/                the order of the steps, waiting and continuing
+    agents/                  the analyst: its instructions, and reading its answer
+    ports/                   analyst, language model, item store, item lock, attempt store
   access/                    Who is signed in
     ports/                   sign-in
   delivery/                  Later: from requirements to an approved change
@@ -57,17 +59,26 @@ Folders marked "Later" are created with their first real code. There are no fold
 | --- | --- |
 | `domain` | Its own domain, Zod, and `node:crypto` for the checksum of a version |
 | `ports` | Domain |
-| `application` | Domain, ports, LangGraph |
+| `application` | Domain, ports, workflow |
+| `workflow` | Domain, ports, LangGraph |
+| `agents` | Domain, ports |
 | `adapters` | Ports, domain types, the library of the product |
 | `entry` | All |
 
 Biome checks these directions. A feature does not import another feature. When a new feature is added, add it to this rule in `biome.json`.
 
+## Workflow and agents
+
+- **An agent only proposes.** It cannot save, decide or continue the work, because it may import only the domain and ports. The workflow checks its answer.
+- The instructions of an agent belong to the feature, not to the AI provider. An adapter such as DeepSeek only answers a question.
+- There is no folder for all agents or all workflows. A change of one feature stays in one place, and each agent keeps its own instructions and permissions. An agent with tools needs its own port and a decision about its permissions.
+- Each feature has a short `README.md`: its purpose, its steps and where to start reading.
+
 ## Ports
 
 | Port | First adapter | Possible later | When |
 | --- | --- | --- | --- |
-| AI model (`Analyst` exists) | DeepSeek, placeholder | Other providers, local model | Exists |
+| AI model (`LanguageModel` exists) | DeepSeek, placeholder | Other providers, local model | Exists |
 | Code repository | GitHub | GitLab, Azure DevOps | With the first publication |
 | CI results | GitHub Actions | GitLab CI, Azure Pipelines, Jenkins | With the first evidence from CI |
 | Work items | To be selected | Jira, Azure Boards | With the first intake |

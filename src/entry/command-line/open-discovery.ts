@@ -1,7 +1,7 @@
 import { SqliteAttemptStore } from "../../adapters/storage/sqlite/sqlite-attempt-store.js";
 import { AttemptService } from "../../discovery/application/attempt-service.js";
-import { DiscoveryProgress } from "../../discovery/application/discovery-progress.js";
 import type { Analyst } from "../../discovery/ports/analyst.js";
+import { DiscoveryProgress } from "../../discovery/workflow/discovery-progress.js";
 import { disableTracing } from "../disable-tracing.js";
 
 export interface LocalDiscovery {

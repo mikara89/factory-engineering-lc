@@ -4,9 +4,9 @@ import { isAttemptId } from "../domain/attempt-id.js";
 import type { Decision } from "../domain/decision.js";
 import { UserError } from "../domain/errors.js";
 import type { AttemptStore } from "../ports/attempt-store.js";
-import type { DiscoveryProgress } from "./discovery-progress.js";
-import { nextStep } from "./next-step.js";
-import type { Progress } from "./read-attempt.js";
+import type { DiscoveryProgress } from "../workflow/discovery-progress.js";
+import { nextStep } from "../workflow/next-step.js";
+import type { Progress } from "../workflow/read-attempt.js";
 
 const ownerOf = (attempt: Attempt): string => attempt.events.at(0)?.actor ?? "unknown";
 const startOf = (attempt: Attempt): string => attempt.events.at(0)?.at ?? "";

@@ -5,7 +5,7 @@ import { type Item, type ItemStatus, statusOf, whyNotCancel, whyNotDecide, whyNo
 import type { Person } from "../domain/person.js";
 import { requirementsDocument } from "../domain/requirements-document.js";
 import type { ItemChange, UserItems } from "../ports/item-store.js";
-import type { DiscoveryProgress } from "./discovery-progress.js";
+import type { DiscoveryProgress } from "../workflow/discovery-progress.js";
 import { ItemNotFound, NotAllowedNow } from "./errors.js";
 
 export interface ItemView extends Pick<Item, "id" | "request" | "createdAt" | "cancelledAt" | "problem"> {
