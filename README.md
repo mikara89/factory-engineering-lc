@@ -18,13 +18,13 @@ npm rebuild better-sqlite3
 npm run build
 npm test
 
-node dist/cli.js start "Invoice totals are rounded incorrectly"
-node dist/cli.js change <id> "Use half-up rounding" --version 1
-node dist/cli.js approve <id> --version 2
-node dist/cli.js export <id> --out requirements.md
+node apps/cli/dist/main.js start "Invoice totals are rounded incorrectly"
+node apps/cli/dist/main.js change <id> "Use half-up rounding" --version 1
+node apps/cli/dist/main.js approve <id> --version 2
+node apps/cli/dist/main.js export <id> --out requirements.md
 ```
 
-Run `node dist/cli.js` for all commands. Data is stored in `.factory/` in the current directory. Set `FACTORY_DATA` to use another directory.
+Run `node apps/cli/dist/main.js` for all commands. Data is stored in `.factory/` in the current directory. Set `FACTORY_DATA` to use another directory.
 
 ### Use DeepSeek
 
@@ -49,10 +49,10 @@ Start PostgreSQL 17, for example with Podman. Then set the variables in PowerShe
 podman run -d --name factory-pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=<password> docker.io/library/postgres:17-alpine
 $env:FACTORY_DATABASE_URL = "postgres://postgres:<password>@127.0.0.1:5432/postgres"
 $env:FACTORY_TEST_USERS = "ana:<token>,ben:<token>"
-node dist/entry/service/main.js
+node apps/api/dist/main.js
 ```
 
-`node dist/entry/service/main.js api` and `node dist/entry/service/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000. To use HTTPS, set `FACTORY_TLS_CERT_FILE` and `FACTORY_TLS_KEY_FILE` to files in PEM format. Only the worker needs the model settings.
+`node apps/api/dist/main.js api` and `node apps/api/dist/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000. To use HTTPS, set `FACTORY_TLS_CERT_FILE` and `FACTORY_TLS_KEY_FILE` to files in PEM format. Only the worker needs the model settings.
 
 To stop a process, send SIGTERM or press Ctrl+C. It takes no new work and lets a running analysis finish. This can take 130 seconds, so give a container at least that time before it is killed. Each process can open about 30 database connections.
 
@@ -114,6 +114,15 @@ Aspire creates the certificate for this computer. When it has expired, run `npx 
 The terminal shows the address of the dashboard. Read a token with `npx aspire secret get Parameters:ana-token`. `npm run check` starts everything, tests it and stops it. Items stay in the Podman volume `factory-aspire`.
 
 ## Develop
+
+| Folder | Content |
+| --- | --- |
+| `packages/factory` | The rules, workflows, agents and adapters. Start with [Discovery](packages/factory/src/discovery/README.md). |
+| `apps/api` | HTTP API and workers |
+| `apps/cli` | Command-line app |
+| `aspire` | Optional local start of everything |
+
+The folders `packages` and `apps` are npm workspaces. Run all commands in the main folder. [Decision 0006](docs/decisions/0006-monorepo-direction.md) explains the structure.
 
 ```text
 npm run check       check format and lint rules

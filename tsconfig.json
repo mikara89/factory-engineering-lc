@@ -1,13 +1,14 @@
 {
-  "compilerOptions": {
-    "target": "ES2023",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "skipLibCheck": false,
-    "outDir": "dist",
-    "rootDir": "src",
-    "types": ["node"]
-  },
-  "include": ["src/**/*.ts"]
+  "files": [],
+  "references": [
+    {
+      "path": "packages/factory"
+    },
+    {
+      "path": "apps/api"
+    },
+    {
+      "path": "apps/cli"
+    }
+  ]
 }

@@ -3,7 +3,7 @@
 import { createBuilder, type NodeAppResourcePromise, refExpr } from "./.aspire/modules/aspire.mjs";
 
 const REPOSITORY = "..";
-const SERVICE = "dist/entry/service/main.js";
+const SERVICE = "apps/api/dist/main.js";
 const WORKERS = 2;
 /** The development certificate covers this name. Browsers find it without a change to the computer. */
 const ADDRESS = "https://factory.dev.localhost:7443";

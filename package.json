@@ -3,29 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "bin": {
-    "factory": "dist/cli.js"
-  },
   "scripts": {
     "check": "biome check --error-on-warnings",
     "format": "biome check --write",
-    "typecheck": "tsc --noEmit",
-    "build": "tsc",
-    "test": "node --test \"dist/**/*.test.js\"",
-    "factory": "node dist/cli.js"
-  },
-  "dependencies": {
-    "@langchain/core": "1.5.7",
-    "@langchain/deepseek": "1.1.32",
-    "@langchain/langgraph": "1.8.2",
-    "@langchain/langgraph-checkpoint-postgres": "1.2.0",
-    "@langchain/langgraph-checkpoint-sqlite": "1.1.1",
-    "better-sqlite3": "12.11.1",
-    "fastify": "5.12.10",
-    "jose": "6.3.1",
-    "pg": "8.23.1",
-    "pg-boss": "12.43.0",
-    "zod": "4.6.7"
+    "typecheck": "tsc -b --noEmit",
+    "build": "tsc -b",
+    "test": "node --test \"packages/*/dist/**/*.test.js\" \"apps/*/dist/**/*.test.js\"",
+    "factory": "node apps/cli/dist/main.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
@@ -33,5 +17,10 @@
     "@types/node": "24.12.4",
     "@types/pg": "8.23.1",
     "typescript": "7.1.2"
-  }
+  },
+  "workspaces": [
+    "packages/factory",
+    "apps/api",
+    "apps/cli"
+  ]
 }

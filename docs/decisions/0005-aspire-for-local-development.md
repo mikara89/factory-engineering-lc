@@ -9,7 +9,7 @@
 Use Aspire to start the complete Factory service on a developer computer: PostgreSQL, the API and two workers.
 
 - The description of the parts is in [aspire/apphost.mts](../../aspire/apphost.mts), in TypeScript.
-- Aspire is optional. The service, its tests and CI do not need it. Factory code in `src/` does not import it.
+- Aspire is optional. The service, its tests and CI do not need it. Factory code in `apps/` and `packages/` does not import it.
 - The API uses HTTPS at `https://factory.dev.localhost:7443`, with the development certificate of Aspire. The service reads a certificate from two files and does not know Aspire.
 - Aspire is **not** selected for deployment. That decision stays open.
 
