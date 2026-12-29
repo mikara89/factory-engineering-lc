@@ -10,12 +10,13 @@ Use Aspire to start the complete Factory service on a developer computer: Postgr
 
 - The description of the parts is in [aspire/apphost.mts](../../aspire/apphost.mts), in TypeScript.
 - Aspire is optional. The service, its tests and CI do not need it. Factory code in `src/` does not import it.
+- The API uses HTTPS at `https://factory.dev.localhost:7443`, with the development certificate of Aspire. The service reads a certificate from two files and does not know Aspire.
 - Aspire is **not** selected for deployment. That decision stays open.
 
 ## Reasons
 
 - One command replaces the manual database, passwords, test tokens and three terminals.
-- The Factory service needed no change.
+- The Factory service needed no change at first. HTTPS added two optional settings.
 - It is a separate package. Removing it means deleting one folder.
 
 ## Alternatives
@@ -24,6 +25,7 @@ Use Aspire to start the complete Factory service on a developer computer: Postgr
 | --- | --- |
 | Manual start, as in the README | Still possible. It needs more steps for several workers. |
 | Handwritten Compose file | Needs an image build after each code change. We did not test it. |
+| Our own local name, for example `local.lc.factory` | Needs a change to the `hosts` file and our own trusted certificate on each computer. `.localhost` is reserved for local use. |
 | Aspire for deployment also | The generated Compose file was incomplete at first. Azure and Kubernetes are not tested. |
 
 ## Risks

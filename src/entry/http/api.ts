@@ -14,12 +14,15 @@ declare module "fastify" {
 export interface ApiParts {
   readonly items: ItemService;
   readonly signIn: SignIn;
+  /** Without a certificate the API uses HTTP. */
+  readonly certificate?: { readonly cert: Buffer; readonly key: Buffer } | undefined;
   /** Fails when the service cannot work. */
   readonly checkHealth: () => Promise<unknown>;
 }
 
-export function buildApi({ items, signIn, checkHealth }: ApiParts): FastifyInstance {
+export function buildApi({ items, signIn, certificate, checkHealth }: ApiParts): FastifyInstance {
   const app = Fastify({
+    https: certificate ?? null,
     bodyLimit: 128 * 1024,
     // Refuse unknown fields. Fastify removes them by default, and the user would not know.
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },

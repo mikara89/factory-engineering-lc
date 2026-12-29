@@ -5,6 +5,8 @@ import { createBuilder, type NodeAppResourcePromise, refExpr } from "./.aspire/m
 const REPOSITORY = "..";
 const SERVICE = "dist/entry/service/main.js";
 const WORKERS = 2;
+/** The development certificate covers this name. Browsers find it without a change to the computer. */
+const ADDRESS = "https://factory.dev.localhost:7443";
 
 const builder = await createBuilder();
 
@@ -37,8 +39,15 @@ const benToken = await builder.addParameterWithGeneratedValue("ben-token", token
 
 await addService("factory-api", "api")
   .withEnvironment("FACTORY_TEST_USERS", refExpr`ana:${anaToken},ben:${benToken}`)
-  .withHttpEndpoint({ env: "FACTORY_PORT" })
-  .withHttpHealthCheck({ path: "/health" });
+  .withHttpsEndpoint({ port: Number(new URL(ADDRESS).port), env: "FACTORY_PORT" })
+  .withHttpsDeveloperCertificate()
+  .withHttpsCertificateConfiguration(async (context) => {
+    const environment = await context.environment();
+    await environment.set("FACTORY_TLS_CERT_FILE", await context.certificatePath());
+    await environment.set("FACTORY_TLS_KEY_FILE", await context.keyPath());
+  })
+  .withUrl(ADDRESS, { displayText: "Factory API" })
+  .withHttpHealthCheck({ path: "/health", endpointName: "https" });
 
 for (let number = 1; number <= WORKERS; number++) {
   await addService(`factory-worker-${number}`, "worker");
