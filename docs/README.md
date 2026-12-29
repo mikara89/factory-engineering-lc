@@ -4,7 +4,8 @@ Every documentation page of Factory. New here? Read them in this order:
 
 1. [Main README](../README.md): what Factory is, and how to run it
 2. [Product direction](product-direction.md): why we build it
-3. [Discovery](../packages/factory/src/discovery/README.md): the first feature, and where its code is
+3. [Architecture](architecture.md): how the parts work together
+4. [Discovery](../packages/factory/src/discovery/README.md): the first feature, and where its code is
 
 ## Product
 
@@ -12,6 +13,12 @@ Every documentation page of Factory. New here? Read them in this order:
 | --- | --- |
 | [Product direction](product-direction.md) | What does Factory do, and what not? |
 | [Roadmap](roadmap.md) | Which phases exist, and when is each one complete? |
+
+## Architecture
+
+| Page | Answers |
+| --- | --- |
+| [Architecture](architecture.md) | Which parts does Factory have, and how do they work together? |
 
 ## How we work
 

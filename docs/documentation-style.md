@@ -63,6 +63,7 @@ Update the docs in the same pull request as the change.
 | --- | --- |
 | Command, setting, API or requirement | [README](../README.md) |
 | Steps or folders of a feature | The `README.md` of the feature, and its diagram |
+| Program, database, external system or main component | [Architecture](architecture.md) and its C4 diagrams |
 | Important decision | A new record in [decisions](decisions/). When it replaces an old one, link both. |
 | Scope or phase | [Product direction](product-direction.md) or [Roadmap](roadmap.md) |
 | Engineering rule | [AGENTS.md](../AGENTS.md) or the style page |
