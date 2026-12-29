@@ -3,7 +3,9 @@ import { z } from "zod/v4";
 import type { Version } from "./proposal.js";
 
 export const decisionSchema = z.object({
+  /** The ID of the person. */
   actor: z.string().trim().min(1),
+  actorName: z.string().optional(),
   action: z.enum(["approve", "change", "decline"]),
   version: z.number().int().positive(),
   comment: z.string().trim().default(""),

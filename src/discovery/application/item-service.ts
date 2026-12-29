@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Attempt } from "../domain/attempt.js";
 import { checkDecision, type Decision } from "../domain/decision.js";
 import { type Item, type ItemStatus, statusOf, whyNotCancel, whyNotDecide, whyNotRetry } from "../domain/item.js";
+import type { Person } from "../domain/person.js";
 import { requirementsDocument } from "../domain/requirements-document.js";
 import type { ItemChange, UserItems } from "../ports/item-store.js";
 import type { DiscoveryProgress } from "./discovery-progress.js";
@@ -13,7 +14,7 @@ export interface ItemView extends Pick<Item, "id" | "request" | "createdAt" | "c
   readonly events: Attempt["events"];
 }
 export type ItemSummary = Pick<ItemView, "id" | "status" | "request" | "createdAt">;
-export type DecisionInput = Omit<Decision, "actor">;
+export type DecisionInput = Omit<Decision, "actor" | "actorName">;
 
 function refuseIf(reason: string | undefined): void {
   if (reason !== undefined) {
@@ -31,21 +32,21 @@ export class ItemService {
     this.#progress = progress;
   }
 
-  async create(user: string, request: string): Promise<ItemView> {
-    return this.#viewOf(await this.#items.create({ id: randomUUID(), owner: user, request }));
+  async create(user: Person, request: string): Promise<ItemView> {
+    return this.#viewOf(await this.#items.create({ id: randomUUID(), owner: user.id, ownerName: user.name, request }));
   }
 
-  async list(user: string): Promise<ItemSummary[]> {
-    const views = await Promise.all((await this.#items.list(user)).map((item) => this.#viewOf(item)));
+  async list(user: Person): Promise<ItemSummary[]> {
+    const views = await Promise.all((await this.#items.list(user.id)).map((item) => this.#viewOf(item)));
     return views.map(({ id, status, request, createdAt }) => ({ id, status, request, createdAt }));
   }
 
-  async view(user: string, id: string): Promise<ItemView> {
-    return this.#viewOf(await this.#items.find(user, id));
+  async view(user: Person, id: string): Promise<ItemView> {
+    return this.#viewOf(await this.#items.find(user.id, id));
   }
 
   /** Approved requirements as Markdown. */
-  async requirements(user: string, id: string): Promise<string> {
+  async requirements(user: Person, id: string): Promise<string> {
     const { status, ...item } = await this.view(user, id);
     if (status !== "approved") {
       throw new NotAllowedNow(`only approved requirements can be exported: ${status}`);
@@ -53,7 +54,7 @@ export class ItemService {
     return requirementsDocument({ ...item, status });
   }
 
-  async decide(user: string, id: string, input: DecisionInput): Promise<ItemView> {
+  async decide(user: Person, id: string, input: DecisionInput): Promise<ItemView> {
     return this.#change(user, id, async (item) => {
       refuseIf(whyNotDecide(item));
       const progress = await this.#progress.read(item.id);
@@ -61,7 +62,7 @@ export class ItemService {
       if (progress?.pause?.kind !== "decision" || !current) {
         throw new NotAllowedNow("the item does not wait for a decision");
       }
-      const check = checkDecision({ ...input, actor: user }, current);
+      const check = checkDecision({ ...input, actor: user.id, actorName: user.name }, current);
       if (!check.ok) {
         throw new NotAllowedNow(check.why);
       }
@@ -69,22 +70,22 @@ export class ItemService {
     });
   }
 
-  async cancel(user: string, id: string): Promise<ItemView> {
+  async cancel(user: Person, id: string): Promise<ItemView> {
     return this.#change(user, id, async (item) => {
       refuseIf(whyNotCancel(item));
       return { kind: item.cancelledAt ? "none" : "cancel" };
     });
   }
 
-  async retry(user: string, id: string): Promise<ItemView> {
+  async retry(user: Person, id: string): Promise<ItemView> {
     return this.#change(user, id, async (item) => {
       refuseIf(whyNotRetry(item, (await this.#progress.read(item.id))?.attempt.status));
       return { kind: "work" };
     });
   }
 
-  async #change(user: string, id: string, decide: (item: Item) => Promise<ItemChange>): Promise<ItemView> {
-    return this.#viewOf(await this.#items.change(user, id, decide));
+  async #change(user: Person, id: string, decide: (item: Item) => Promise<ItemChange>): Promise<ItemView> {
+    return this.#viewOf(await this.#items.change(user.id, id, decide));
   }
 
   async #viewOf(item: Item | undefined): Promise<ItemView> {

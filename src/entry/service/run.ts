@@ -1,7 +1,7 @@
-import { TestSignIn } from "../../adapters/sign-in/test-sign-in.js";
 import { UserError } from "../../discovery/domain/errors.js";
 import type { Analyst } from "../../discovery/ports/analyst.js";
 import { readPort } from "./port.js";
+import { selectApiAccess } from "./select-sign-in.js";
 import { type RunningService, startService } from "./service.js";
 
 const ROLES = ["api", "worker", "all"];
@@ -17,8 +17,7 @@ export async function runService(role: string, selectAnalyst: () => Promise<Anal
   }
   const service = await startService({
     databaseUrl,
-    port: readPort(process.env.FACTORY_PORT),
-    ...(role !== "worker" && { signIn: new TestSignIn(process.env.FACTORY_TEST_USERS) }),
+    ...(role !== "worker" && { api: { ...selectApiAccess(process.env), port: readPort(process.env.FACTORY_PORT) } }),
     ...(role !== "api" && { analyst: await selectAnalyst() }),
   });
   stopOnSignal(service);

@@ -1,5 +1,5 @@
 import Fastify, { type FastifyInstance } from "fastify";
-import type { SignIn } from "../../access/ports/sign-in.js";
+import type { SignIn, User } from "../../access/ports/sign-in.js";
 import { ItemNotFound, NotAllowedNow } from "../../discovery/application/errors.js";
 import type { ItemService } from "../../discovery/application/item-service.js";
 import { addItemRoutes } from "./item-routes.js";
@@ -7,7 +7,7 @@ import { addItemRoutes } from "./item-routes.js";
 declare module "fastify" {
   interface FastifyRequest {
     /** The signed-in user. */
-    user: string;
+    user: User;
   }
 }
 
@@ -37,13 +37,17 @@ export function buildApi({ items, signIn, checkHealth }: ApiParts): FastifyInsta
 }
 
 function requireSignIn(app: FastifyInstance, signIn: SignIn): void {
-  app.decorateRequest("user", "");
+  // The hook sets the user before a route runs.
+  app.decorateRequest("user");
   app.addHook("onRequest", async (request, reply) => {
-    const user = await signIn.userOf(request.headers.authorization);
-    if (user === undefined) {
-      return reply.code(401).send({ error: "sign in first" });
+    const result = await signIn.check(request.headers.authorization);
+    if (result.kind === "not-signed-in") {
+      return reply.code(401).header("www-authenticate", "Bearer").send({ error: "sign in first" });
     }
-    request.user = user;
+    if (result.kind === "no-access") {
+      return reply.code(403).send({ error: "this account or application has no access to Factory" });
+    }
+    request.user = result.user;
   });
 }
 

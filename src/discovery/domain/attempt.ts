@@ -5,7 +5,10 @@ import type { Version } from "./proposal.js";
 export const eventSchema = z.object({
   at: z.string(),
   type: z.enum(["requested", "proposed", "analysis-failed", "approve", "change", "decline", "decision-rejected"]),
+  /** The ID of a person, or the name of an agent role. */
   actor: z.string(),
+  /** The name of the person at that time. */
+  actorName: z.string().optional(),
   version: z.number().optional(),
   detail: z.string().optional(),
 });

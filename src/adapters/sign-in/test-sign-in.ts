@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import type { SignIn } from "../../access/ports/sign-in.js";
+import type { SignIn, SignInResult } from "../../access/ports/sign-in.js";
 import { ANALYST } from "../../discovery/domain/decision.js";
 import { UserError } from "../../discovery/domain/errors.js";
+import { bearerToken } from "./bearer-token.js";
 
 const MIN_TOKEN_LENGTH = 16;
 const hash = (token: string): string => createHash("sha256").update(token).digest("hex");
@@ -20,9 +21,10 @@ export class TestSignIn implements SignIn {
     }
   }
 
-  async userOf(authorization: string | undefined): Promise<string | undefined> {
-    const token = /^Bearer (\S+)$/.exec(authorization ?? "")?.[1];
-    return token === undefined ? undefined : this.#userByToken.get(hash(token));
+  async check(authorization: string | undefined): Promise<SignInResult> {
+    const token = bearerToken(authorization);
+    const name = token === undefined ? undefined : this.#userByToken.get(hash(token));
+    return name === undefined ? { kind: "not-signed-in" } : { kind: "user", user: { id: name, name } };
   }
 
   #add(entry: string): void {

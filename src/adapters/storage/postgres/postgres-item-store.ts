@@ -12,6 +12,7 @@ export interface WorkQueue {
 interface ItemRow {
   id: string;
   owner: string;
+  owner_name: string | null;
   request: string;
   created_at: Date;
   cancelled_at: Date | null;
@@ -22,7 +23,8 @@ interface ItemRow {
 
 const SELECT_ITEM = `
   SELECT items.*, (
-    SELECT json_build_object('actor', actor, 'action', action, 'version', version, 'comment', comment)
+    SELECT json_strip_nulls(json_build_object(
+      'actor', actor, 'actorName', actor_name, 'action', action, 'version', version, 'comment', comment))
     FROM factory.decisions WHERE item = items.id ORDER BY version DESC LIMIT 1
   ) AS decision
   FROM factory.items`;
@@ -33,6 +35,7 @@ const toItem = (row: ItemRow): Item => ({
   request: row.request,
   createdAt: row.created_at,
   work: row.work,
+  ...(row.owner_name !== null && { ownerName: row.owner_name }),
   ...(row.cancelled_at && { cancelledAt: row.cancelled_at }),
   ...(row.problem && { problem: row.problem }),
   ...(row.decision !== null && { decision: decisionSchema.parse(row.decision) }),
@@ -47,9 +50,10 @@ export class PostgresItemStore implements UserItems, WorkItems {
     this.#queue = queue;
   }
 
-  async create({ id, owner, request }: NewItem): Promise<Item> {
+  async create({ id, owner, ownerName, request }: NewItem): Promise<Item> {
     return this.#connections.transaction(async (client) => {
-      await client.query("INSERT INTO factory.items (id, owner, request) VALUES ($1, $2, $3)", [id, owner, request]);
+      const sql = "INSERT INTO factory.items (id, owner, owner_name, request) VALUES ($1, $2, $3, $4)";
+      await client.query(sql, [id, owner, ownerName, request]);
       await this.#queue.add(id, client);
       const { rows } = await client.query<ItemRow>(`${SELECT_ITEM} WHERE id = $1`, [id]);
       const item = rows.map(toItem)[0];
@@ -112,8 +116,10 @@ export class PostgresItemStore implements UserItems, WorkItems {
   }
 
   async #saveDecision(client: pg.PoolClient, id: string, decision: Decision): Promise<void> {
-    const { version, action, actor, comment } = decision;
-    const sql = "INSERT INTO factory.decisions (item, version, action, actor, comment) VALUES ($1, $2, $3, $4, $5)";
-    await client.query(sql, [id, version, action, actor, comment]);
+    const { version, action, actor, actorName, comment } = decision;
+    const sql = `
+      INSERT INTO factory.decisions (item, version, action, actor, actor_name, comment)
+      VALUES ($1, $2, $3, $4, $5, $6)`;
+    await client.query(sql, [id, version, action, actor, actorName, comment]);
   }
 }

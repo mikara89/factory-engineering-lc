@@ -10,6 +10,7 @@ type Discovery = ReturnType<typeof buildDiscovery>;
 export interface Subject {
   readonly id: string;
   readonly owner: string;
+  readonly ownerName?: string;
   readonly request: string;
 }
 
@@ -33,10 +34,10 @@ export class DiscoveryProgress {
     });
   }
 
-  #inputOf({ request, owner }: Subject, step: Step): Parameters<Discovery["invoke"]>[0] {
+  #inputOf({ request, owner, ownerName }: Subject, step: Step): Parameters<Discovery["invoke"]>[0] {
     switch (step.kind) {
       case "start":
-        return { request, events: [newEvent("requested", owner)] };
+        return { request, events: [newEvent("requested", { actor: owner, actorName: ownerName })] };
       case "continue":
         return null;
       case "analyse-again":

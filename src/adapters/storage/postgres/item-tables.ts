@@ -21,7 +21,10 @@ CREATE TABLE IF NOT EXISTS factory.decisions (
   comment text NOT NULL,
   decided_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (item, version)
-);`;
+);
+-- Empty for items from before the names were recorded.
+ALTER TABLE factory.items ADD COLUMN IF NOT EXISTS owner_name text;
+ALTER TABLE factory.decisions ADD COLUMN IF NOT EXISTS actor_name text;`;
 
 /** Creates the Factory tables. pg-boss and LangGraph manage their own schemas. */
 export async function createItemTables(pool: pg.Pool): Promise<void> {
