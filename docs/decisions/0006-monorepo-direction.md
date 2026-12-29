@@ -19,7 +19,7 @@ Factory will have a web interface, a BFF (the server part of the web interface, 
 ```text
 apps/
   web/          User interface
-  bff/          Browser sign-in and sessions. Can become a part of web/.
+  bff/          Browser sign-in and sessions: the configuration of OAuth2 Proxy (0008)
   api/          Factory API and workers: one program with two roles, as today
   cli/          Command-line application
 packages/
@@ -72,7 +72,6 @@ docs/
 ## Open decisions
 
 - Framework for the web application
-- BFF as its own application, or as a part of the web application
 
 ## Sources
 

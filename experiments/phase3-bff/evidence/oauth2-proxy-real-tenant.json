@@ -1,0 +1,53 @@
+{
+  "candidate": "oauth2-proxy",
+  "tenant": "real",
+  "results": [
+    {
+      "title": "Factory accepts the person after the sign-in",
+      "pass": true
+    },
+    {
+      "title": "the access token is for the Factory API, from the web application, with scope and role",
+      "pass": true,
+      "note": "valid for 69 minutes"
+    },
+    {
+      "title": "the session cookie is short, HttpOnly, Secure, and has no token",
+      "pass": true,
+      "note": "176 characters"
+    },
+    {
+      "title": "the session cookie does not reach Factory",
+      "pass": true
+    },
+    {
+      "title": "without a session, nothing reaches Factory",
+      "pass": true
+    },
+    {
+      "title": "the person can approve, and the evidence names the person and the ID",
+      "pass": true
+    },
+    {
+      "title": "a refresh gives a new token for the same person",
+      "pass": true
+    },
+    {
+      "title": "20 parallel requests at refresh time all succeed",
+      "pass": true,
+      "note": "1 different tokens"
+    },
+    {
+      "title": "the session continues after a restart of the proxy",
+      "pass": true
+    },
+    {
+      "title": "after sign-out, a copy of the old cookie does not work",
+      "pass": true
+    },
+    {
+      "title": "the logs of the proxy have no token and no secret",
+      "pass": true
+    }
+  ]
+}
