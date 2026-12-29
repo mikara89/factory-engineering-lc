@@ -3,7 +3,7 @@
 - Question: what is the simplest secure BFF for Factory: OAuth2 Proxy, or Express with `express-openid-connect`?
 - Issue: [#38](https://github.com/mikara89/factory-engineering-lc/issues/38). Code and evidence: [experiments/phase3-bff](../../experiments/phase3-bff/)
 - Date: 29 December 2026
-- Status: local trial complete. **Not tested with a real Entra ID tenant. The owner has not decided yet.**
+- Status: local trial complete. The owner accepts OAuth2 Proxy as the direction. **Not tested with a real Entra ID tenant.** The decision record follows after that test.
 
 ## Recommendation
 
@@ -15,7 +15,23 @@
 
 Before adoption, test it with the real tenant.
 
-**Choose Express instead** when the web interface needs its own server code anyway, or when a second store besides PostgreSQL is not acceptable. It passed every check, but we would then maintain session handling ourselves.
+**Choose Express instead** when the web interface needs a lot of its own server code, or when a second store besides PostgreSQL is not acceptable. It passed every check, but we would then maintain session handling ourselves.
+
+## Which features belong in the BFF
+
+The BFF does the sign-in and passes requests on. It has no business features. Ask: would the command-line app or another client need this too? Then it belongs in the Factory API.
+
+| Feature | Place |
+| --- | --- |
+| Approvals, permissions, evidence, workflow | Factory API, always |
+| Search, filters, numbers for a dashboard | Factory API |
+| Notifications, connections to GitHub or Jira | Factory API or its workers |
+| Live progress of an analysis | The Factory API sends it, the BFF passes it on |
+| Several API calls for one screen | First try a better API route, then a web server |
+| Pages rendered on the server | Web server |
+| Display settings of a person | The browser at first |
+
+No planned feature needs a web server today. If one does later, a web server can stand behind OAuth2 Proxy, and sign-in stays separate from page features. That server would receive the tokens of users, so it needs the same protection as the BFF. **This layout is not tested.**
 
 ## Results
 
@@ -73,7 +89,7 @@ Setup time was not measured. The candidates were built one after the other, so a
 | Task | Reason |
 | --- | --- |
 | Test with the real Entra ID tenant | Claims, scopes and refresh can differ from the local provider. Needs a client registration with a secret and a redirect address. |
-| Add the JSON rule to Factory | Closes finding 1. Each future route must follow it, and Factory must not allow other origins. |
+| Keep the JSON rule of Factory | Done in #44. It closes finding 1 for all routes, as long as Factory allows no other origin. |
 | Set the refresh time | It must be clearly shorter than the token lifetime, which was 70 to 81 minutes in our tenant |
 | Protect and back up the session store | It holds refresh tokens |
 | Build the sign-out at the identity provider | Only the session of the BFF was tested |
@@ -88,8 +104,6 @@ Setup time was not measured. The candidates were built one after the other, so a
 - OAuth2 Proxy serving files itself. This did not work on Windows in our setup, and we did not find out why.
 - Backstage, which the issue excludes
 
-## Open decisions for the owner
+## Open decision for the owner
 
-1. Accept OAuth2 Proxy with the JSON rule, or choose Express?
-2. Is Valkey acceptable as a second store?
-3. May the trial be repeated with the real tenant?
+- May the trial be repeated with the real tenant? It needs a new app registration with a secret.
