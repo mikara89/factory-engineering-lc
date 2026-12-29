@@ -32,7 +32,8 @@ export function deepseekAnalyst(apiKey: string, baseURL?: string): Analyst {
       timeout: 60_000,
       maxRetries: 1,
       modelKwargs: { response_format: { type: "json_object" }, thinking: { type: "disabled" } },
-      ...(baseURL && { configuration: { baseURL } }),
+      // The client can print requests. OPENAI_LOG must not turn this on.
+      configuration: { logLevel: "off", ...(baseURL && { baseURL }) },
     }),
   );
   return {

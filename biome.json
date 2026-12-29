@@ -92,6 +92,37 @@
       }
     },
     {
+      "includes": ["src/discovery/application/**", "src/access/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./**",
+                      "!../**",
+                      "!node:*",
+                      "!node:*/**",
+                      "!zod",
+                      "!zod/**",
+                      "!@langchain/langgraph",
+                      "**/adapters/**",
+                      "**/entry/**"
+                    ],
+                    "message": "The application imports only the domain, ports, Zod and LangGraph. See docs/decisions/0004-ports-and-adapters.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/discovery/domain/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
