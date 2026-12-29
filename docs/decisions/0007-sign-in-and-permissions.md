@@ -50,12 +50,22 @@ Only `src/adapters/sign-in/entra/` knows the claims of Entra ID.
 | --- | --- |
 | In Entra ID, `sub` belongs to one app registration. A new registration gives people a new ID, and they lose access to their items. | Keep the registration of the API |
 | An agent with a token of a person looks like that person | Allow only known applications. Never give user tokens to agents. |
-| A removed role works until the token expires | Accepted for the first version |
+| A removed role works until the token expires. In our test, tokens were valid for 70 to 81 minutes. | Accepted for the first version |
 | The service uses HTTP without encryption | Put a proxy with TLS in front of it before use on a network |
+
+## Verified with a real Entra ID tenant
+
+On 29 December 2026, by hand, with two accounts and the placeholder analyst. The automated tests use a local provider that signs tokens in the same form.
+
+- A person with the role created and approved an item. The evidence shows the name and the ID.
+- The same person got the same ID after a new sign-in.
+- A person without the role got 403.
+- An application that is not on the list got 403.
+- A request without a token, with a changed token, or with a Microsoft token for another API got 401.
 
 ## Not verified
 
-- A real Entra ID tenant. The tests use a local provider that signs tokens in the same form.
+- A token of a real service account. Only the automated tests cover it.
 - TLS and access from another computer
 
 ## Later
