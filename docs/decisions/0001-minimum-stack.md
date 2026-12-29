@@ -1,8 +1,12 @@
 # 0001 — Minimum technology stack and first Discovery slice
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Decision](#decision) · [Reasons](#reasons) · [Reused and custom responsibilities](#reused-and-custom-responsibilities) · [Cost and vendor dependency](#cost-and-vendor-dependency) · [Alternatives](#alternatives) · [Confirmed and unknown](#confirmed-and-unknown) · [Safety gaps](#safety-gaps) · [First Discovery slice](#first-discovery-slice)
+
 - Status: **accepted** by the owner on 28 December 2026, including the scope of the first Discovery slice
 - Issue: [#9](https://github.com/mikara89/factory-engineering-lc/issues/9)
-- Evidence: [stack spike](../../experiments/phase1-runtime/README.md) (#5), [workflow](../../experiments/phase1-workflow/README.md) (#7), [isolation](../../experiments/phase1-isolation/README.md) (#8), and the option research in [#6](https://github.com/mikara89/factory-engineering-lc/issues/6)
+- Evidence: [stack spike](../../experiments/phase1-runtime/README.md) ([#5](https://github.com/mikara89/factory-engineering-lc/issues/5)), [workflow](../../experiments/phase1-workflow/README.md) ([#7](https://github.com/mikara89/factory-engineering-lc/issues/7)), [isolation](../../experiments/phase1-isolation/README.md) ([#8](https://github.com/mikara89/factory-engineering-lc/issues/8)), and the option research in [#6](https://github.com/mikara89/factory-engineering-lc/issues/6)
 
 ## Decision
 
@@ -36,7 +40,7 @@ SQLite and the Agent Server do not compete. The app uses the LangGraph library w
 | Responsibility | Reused | Custom | Size in the experiments |
 | --- | --- | --- | --- |
 | Pause, resume, saved state | LangGraph, `SqliteSaver` | Graph definition and attempt operations | 178 lines |
-| Authority, approval and evidence rules | None found that fits | Factory rules | 98 lines (#7), 86 lines (#8) |
+| Authority, approval and evidence rules | None found that fits | Factory rules | 98 lines ([#7](https://github.com/mikara89/factory-engineering-lc/issues/7)), 86 lines ([#8](https://github.com/mikara89/factory-engineering-lc/issues/8)) |
 | Model access and test models | LangChain | Role prompts and schemas | Not measured with a real model |
 | Isolation | Podman | Restrictions, cleanup and identity | 78 lines |
 

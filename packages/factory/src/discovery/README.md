@@ -1,13 +1,14 @@
 # Discovery
 
+[Docs index](../../../../docs/README.md) › Features
+
 Discovery turns a request into approved requirements, or into a decision not to build.
 
 ## Steps
 
-1. A person sends a request.
-2. The analyst agent proposes requirements. Each proposal is a new version.
-3. The work waits. A person approves, declines or asks for a change of exactly one version.
-4. After a change request, the analyst proposes the next version.
+![A person sends a request. The analyst agent proposes a version. The person approves it, declines it, or asks for a change, which gives a new version.](../../../../docs/diagrams/discovery-steps.drawio.svg)
+
+Each proposal is a new version. The work waits until a person decides about exactly one version.
 
 **An agent only proposes.** The workflow checks its answer. The rules in `domain/` and a person decide.
 

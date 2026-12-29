@@ -1,5 +1,9 @@
 # Documentation style
 
+[Docs index](README.md)
+
+**On this page:** [Write less](#write-less) · [Show it](#show-it) · [Navigation](#navigation) · [Diagrams](#diagrams) · [Links](#links) · [Keep pages correct](#keep-pages-correct)
+
 Goal: a person who is new to the project understands a page after one reading.
 
 **People read these pages, not only AI agents.** Write for the person first.
@@ -23,11 +27,19 @@ Goal: a person who is new to the project understands a page after one reading.
 
 Put the picture first and the details after it. Do not repeat the picture in text.
 
+## Navigation
+
+- The [docs index](README.md) lists every page. Add a new page to it in the same change.
+- Below the title, each page has a header that links to the index: `[Docs index](README.md) › Decisions`.
+- A page with four or more sections then has a contents line: `**On this page:** [Problem](#problem) · [Decision](#decision)`. Update it when a heading changes.
+- A heading says what the section contains. Use only `##` and `###`.
+
 ## Diagrams
 
 - Make diagrams with [draw.io](https://www.drawio.com/). Do not use Mermaid or text drawings. A plain folder list is fine.
 - Save each one as `docs/diagrams/<name>.drawio.svg`. GitHub shows this file, and draw.io can edit the same file.
 - One diagram answers one question. Use at most about 10 boxes, with the same words as the text and the code.
+- Give each service, person and store an icon with its name below. Use the logo of the product when there is one.
 - Label an arrow when its meaning is not clear. Do not use color as the only sign of a difference.
 - Write alternative text that states the main message. Some readers listen to the page.
 

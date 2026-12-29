@@ -1,5 +1,9 @@
 # Hosting options for Factory — research step
 
+[Docs index](../README.md) › Research
+
+**On this page:** [Summary](#summary) · [Facts](#facts) · [Points that matter for Factory](#points-that-matter-for-factory) · [Assumptions, not tested](#assumptions-not-tested) · [Proposed experiment](#proposed-experiment) · [Acceptance criteria of #13](#acceptance-criteria-of-13) · [Sources](#sources)
+
 - Issue: [#13](https://github.com/mikara89/factory-engineering-lc/issues/13)
 - Status: research only. **No option was run.** The experiments (REQ-02 to REQ-06) are not started.
 - Checked: 28 December 2026
@@ -53,7 +57,7 @@ Zero advisories does not show that a project is secure.
 3. **Skein.js: version conflict.** Its SQLite package asks for `langgraph-checkpoint-sqlite` 1.0.x. Factory uses 1.1.1.
 4. **DBOS: two sources of truth.** DBOS and LangGraph both save progress. Either DBOS runs one LangGraph call as a step, or DBOS replaces LangGraph for the workflow. The experiment must show which is simpler.
 5. **DBOS: Conductor is not free for clients.** Production use needs a paid license key. The library works without it, but then a process recovers only its own work when it starts. Recovery of a lost process by another process is then a Factory responsibility.
-6. **Repeated steps remain possible.** Publication must still look for an existing result first, as experiment #7 showed.
+6. **Repeated steps remain possible.** Publication must still look for an existing result first, as experiment [#7](https://github.com/mikara89/factory-engineering-lc/issues/7) showed.
 
 ## Assumptions, not tested
 
@@ -63,7 +67,7 @@ Zero advisories does not show that a project is secure.
 
 ## Proposed experiment
 
-Use the workflow, rules and expected results from experiment #7. Run PostgreSQL in Podman. No paid services.
+Use the workflow, rules and expected results from experiment [#7](https://github.com/mikara89/factory-engineering-lc/issues/7). Run PostgreSQL in Podman. No paid services.
 
 | Step | Options | Tests |
 | --- | --- | --- |
@@ -73,7 +77,7 @@ Use the workflow, rules and expected results from experiment #7. Run PostgreSQL 
 
 **Stop rule:** stop work on an option when it fails a safety test and has no documented solution.
 
-## Acceptance criteria of #13
+## Acceptance criteria of [#13](https://github.com/mikara89/factory-engineering-lc/issues/13)
 
 | Criterion | Status |
 | --- | --- |
@@ -85,6 +89,6 @@ Use the workflow, rules and expected results from experiment #7. Run PostgreSQL 
 
 ## Sources
 
-- Skein.js: [website](https://skein.js.org/), and [source and documentation](https://github.com/skein-js/skein-js) at commit `593032a`
+- Skein.js: [website](https://skein.js.org/), and [source and documentation](https://github.com/skein-js/skein-js) at commit [`593032a`](https://github.com/skein-js/skein-js/commit/593032aaf6086e0c1f620f8680151e2a1864157f)
 - DBOS: [source](https://github.com/dbos-inc/dbos-transact-ts), [workflows](https://docs.dbos.dev/typescript/tutorials/workflow-tutorial), [queues](https://docs.dbos.dev/typescript/tutorials/queue-tutorial), [messages](https://docs.dbos.dev/typescript/tutorials/workflow-communication), [recovery](https://docs.dbos.dev/production/workflow-recovery), [Conductor license](https://www.dbos.dev/conductor-license)
 - Agent Server: [command line](https://docs.langchain.com/langsmith/cli)

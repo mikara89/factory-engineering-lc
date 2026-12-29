@@ -1,5 +1,9 @@
 # 0003 — Production host
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Decision](#decision) · [Rules for the service](#rules-for-the-service) · [Reasons](#reasons) · [Alternatives](#alternatives) · [Risks](#risks) · [Not verified](#not-verified) · [Open decisions](#open-decisions) · [First service slice](#first-service-slice)
+
 - Status: **accepted** by the owner on 29 December 2026, including the scope of the first service slice
 - Issue: [#13](https://github.com/mikara89/factory-engineering-lc/issues/13)
 - Evidence: [hosting experiment](../../experiments/phase3-hosting/README.md), [research](../research/hosting-options.md)

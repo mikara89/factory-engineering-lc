@@ -1,5 +1,9 @@
 # 0005 — Aspire for local development
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Decision](#decision) · [Reasons](#reasons) · [Alternatives](#alternatives) · [Risks](#risks) · [Reconsider when](#reconsider-when)
+
 - Status: **accepted** by the owner on 29 December 2026, for local development only
 - Evidence: [Aspire trial](../research/aspire-trial.md)
 - Builds on [0003](0003-production-host.md)

@@ -24,10 +24,22 @@ function findMissingLinks(markdown) {
   return [...issues, ...commits].map((reference) => `no link: ${reference}`);
 }
 
+/** The name that GitHub gives to a heading. */
+function anchorOf(heading) {
+  const text = heading.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim().toLowerCase();
+  return text.replace(/[^\p{L}\p{N}_\- ]/gu, "").replaceAll(" ", "-");
+}
+
+function hasHeading(page, anchor) {
+  const markdown = readFileSync(page, "utf8").replace(CODE_BLOCK, "");
+  return [...markdown.matchAll(/^#+ (.+)$/gm)].some((match) => anchorOf(match[1]) === anchor);
+}
+
 function checkFile(page, target) {
-  const path = decodeURIComponent(target.split("#")[0]);
-  const exists = path === "" || existsSync(resolve(dirname(page), path));
-  return exists ? [] : [`broken link: ${target}`];
+  const [path, anchor] = decodeURIComponent(target).split("#");
+  const file = path === "" ? page : resolve(dirname(page), path);
+  const works = existsSync(file) && (!anchor || !file.endsWith(".md") || hasHeading(file, anchor));
+  return works ? [] : [`broken link: ${target}`];
 }
 
 async function checkWebsite(url) {
@@ -43,7 +55,7 @@ async function checkWebsite(url) {
 async function checkPage(page) {
   const markdown = readFileSync(page, "utf8").replace(CODE_BLOCK, "");
   // An example of a link, written as code, is not a link.
-  const withoutExamples = markdown.replace(/(`+)!?\[.*?\]\([^)]*\)\1/g, "");
+  const withoutExamples = markdown.replace(INLINE_CODE, (all, _ticks, code) => (code.includes("](") ? "" : all));
   const targets = [...new Set(linkTargets(withoutExamples))].filter((target) => !target.startsWith("mailto:"));
   const results = await Promise.all(
     targets.map((target) => (/^https?:/.test(target) ? checkWebsite(target) : checkFile(page, target))),

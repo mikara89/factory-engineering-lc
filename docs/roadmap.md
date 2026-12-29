@@ -1,5 +1,7 @@
 # Roadmap
 
+[Docs index](README.md)
+
 Track progress using [GitHub milestones](https://github.com/mikara89/factory-engineering-lc/milestones).
 
 Close a phase only when its completion condition is supported by evidence and accepted by the owner. Define detailed issues when each phase is refined. No dates are committed.

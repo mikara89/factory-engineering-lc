@@ -1,0 +1,114 @@
+{
+  "name": "discovery-steps",
+  "boxes": [
+    {
+      "id": "request",
+      "title": "Person sends\na request",
+      "icon": "user",
+      "color": "blue",
+      "x": 0,
+      "y": 65,
+      "width": 160,
+      "height": 90
+    },
+    {
+      "id": "propose",
+      "title": "Analyst agent\nproposes a version",
+      "icon": "bot",
+      "color": "orange",
+      "x": 230,
+      "y": 65,
+      "width": 170,
+      "height": 90
+    },
+    {
+      "id": "decide",
+      "title": "Person\ndecides",
+      "color": "blue",
+      "x": 470,
+      "y": 60,
+      "width": 150,
+      "height": 100,
+      "shape": "decision"
+    },
+    {
+      "id": "approved",
+      "title": "Approved\nrequirements",
+      "icon": "circle-check",
+      "color": "green",
+      "x": 720,
+      "y": 0,
+      "width": 160,
+      "height": 90
+    },
+    {
+      "id": "declined",
+      "title": "Decision\nnot to build",
+      "icon": "circle-x",
+      "color": "grey",
+      "x": 720,
+      "y": 130,
+      "width": 160,
+      "height": 90
+    }
+  ],
+  "arrows": [
+    {
+      "from": "request",
+      "to": "propose"
+    },
+    {
+      "from": "propose",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "approved",
+      "text": "approve",
+      "out": [
+        1,
+        0.5
+      ],
+      "in": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "from": "decide",
+      "to": "declined",
+      "text": "decline",
+      "out": [
+        1,
+        0.5
+      ],
+      "in": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "from": "decide",
+      "to": "propose",
+      "text": "ask for a change",
+      "out": [
+        0.5,
+        0
+      ],
+      "in": [
+        0.5,
+        0
+      ],
+      "via": [
+        [
+          545,
+          20
+        ],
+        [
+          315,
+          20
+        ]
+      ]
+    }
+  ]
+}

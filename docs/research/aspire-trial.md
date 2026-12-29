@@ -1,5 +1,9 @@
 # Phase 3 — Aspire trial
 
+[Docs index](../README.md) › Research
+
+**On this page:** [Recommendation](#recommendation) · [Tested](#tested) · [Findings](#findings) · [Cost](#cost) · [Not tested](#not-tested) · [Open decisions](#open-decisions)
+
 - Question: can Aspire describe the Factory service once, for local development and for deployment?
 - Date: 29 December 2026
 - Status: complete for local development and Docker Compose. Decision: [0005](../decisions/0005-aspire-for-local-development.md)

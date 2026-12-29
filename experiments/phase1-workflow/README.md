@@ -1,4 +1,8 @@
-# Phase 1 — Issue #7: durable workflow and approval boundaries
+# Phase 1 — Issue [#7](https://github.com/mikara89/factory-engineering-lc/issues/7): durable workflow and approval boundaries
+
+[Docs index](../../docs/README.md) › Experiments
+
+**On this page:** [Goal](#goal) · [Reproduce](#reproduce) · [Workflow](#workflow) · [Results](#results) · [What LangGraph provides and what Factory must own](#what-langgraph-provides-and-what-factory-must-own) · [Persistence options](#persistence-options) · [Not proven](#not-proven) · [Recommendation for issue #9](#recommendation-for-issue-9)
 
 ## Goal
 
@@ -83,15 +87,15 @@ Source: [LangGraph checkpointers](https://docs.langchain.com/oss/javascript/lang
 
 - **Identity.** The actor name in an approval is trusted. Real authentication is required.
 - **Tamper resistance.** Anyone who can write to the checkpoint database can forge approvals and evidence.
-- **Process isolation.** Workers share one process and are separated by their inputs only. Issue #8 covers isolated execution.
+- **Process isolation.** Workers share one process and are separated by their inputs only. Issue [#8](https://github.com/mikara89/factory-engineering-lc/issues/8) covers isolated execution.
 - **Real models.** Test doubles prove the boundaries, not the quality of QA or Judge decisions.
 - **Real remote.** The remote is a local file. Lookup delay and partial failure of a repository host are not tested.
 - **Other crash points.** Only crashes in the publish step are tested, not power loss or database corruption.
 - **Upgrades.** Resuming an attempt after a change to the workflow or library version is not tested.
 - **Linux.** The tests also pass in a `node:24-slim` container (Node.js 24.24.0). Native Linux and CI are not tested.
 
-## Recommendation for issue #9
+## Recommendation for issue [#9](https://github.com/mikara89/factory-engineering-lc/issues/9)
 
 LangGraph with `SqliteSaver` is sufficient for approval, restart and recovery in the first slice. Keep authority, evidence and publication rules in Factory code. Resolve the single writer and approver identity before any real publication.
 
-**Owner decision, 28 December 2026:** use SQLite for workflow state in the first single-user slice. Consider Postgres when several users or processes need access. Issue #9 records the complete stack decision, which is still open.
+**Owner decision, 28 December 2026:** use SQLite for workflow state in the first single-user slice. Consider Postgres when several users or processes need access. Issue [#9](https://github.com/mikara89/factory-engineering-lc/issues/9) records the complete stack decision, which is still open.

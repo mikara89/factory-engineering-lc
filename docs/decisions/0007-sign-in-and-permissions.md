@@ -1,5 +1,9 @@
 # 0007 — Sign-in and permissions
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Decision](#decision) · [Rules](#rules) · [Reasons](#reasons) · [Alternatives](#alternatives) · [Risks](#risks) · [Verified with a real Entra ID tenant](#verified-with-a-real-entra-id-tenant) · [Not verified](#not-verified) · [Later](#later)
+
 - Status: **accepted** by the owner on 29 December 2026
 - Issue: [#34](https://github.com/mikara89/factory-engineering-lc/issues/34)
 - Builds on [0004](0004-ports-and-adapters.md) and [0006](0006-monorepo-direction.md)

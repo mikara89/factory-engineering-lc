@@ -1,5 +1,9 @@
 # 0006 — One repository for the Factory applications
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Problem](#problem) · [Decision](#decision) · [Target structure](#target-structure) · [When to act](#when-to-act) · [Reasons](#reasons) · [Alternatives](#alternatives) · [Limits and risks](#limits-and-risks) · [Open decisions](#open-decisions) · [Sources](#sources)
+
 - Status: **accepted** by the owner on 29 December 2026 as a direction. Workspaces were introduced the same day, earlier than first planned. `web`, `bff` and `contracts` do not exist yet.
 - Builds on [0003](0003-production-host.md) and [0004](0004-ports-and-adapters.md)
 

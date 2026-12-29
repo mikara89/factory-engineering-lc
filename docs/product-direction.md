@@ -1,5 +1,9 @@
 # Product direction
 
+[Docs index](README.md)
+
+**On this page:** [Purpose](#purpose) · [Initial scope](#initial-scope) · [Engineering loops](#engineering-loops) · [Safety and authority](#safety-and-authority) · [Measures of success](#measures-of-success) · [Architecture direction](#architecture-direction)
+
 ## Purpose
 
 Factory establishes and enforces the engineering process necessary to produce software ready to ship.

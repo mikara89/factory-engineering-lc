@@ -1,5 +1,9 @@
 # Factory LangChain
 
+[Docs index](docs/README.md)
+
+**On this page:** [Current status](#current-status) · [Use the Discovery app](#use-the-discovery-app) · [Use the Discovery service](#use-the-discovery-service) · [Develop](#develop) · [Direction](#direction) · [Project tracking](#project-tracking)
+
 Factory is an AI-assisted software engineering system. It establishes and enforces a repeatable engineering process and collects trustworthy evidence for readiness decisions.
 
 This is a new implementation with TypeScript 7 as the target and the LangChain ecosystem as the preferred foundation. We will validate the stack before committing to it.
@@ -150,6 +154,7 @@ The command-line app trusts the actor name and the local data files. Use it for 
 
 ## Project tracking
 
+- [Docs index](docs/README.md): all pages
 - [Product direction](docs/product-direction.md)
 - [Engineering instructions](AGENTS.md)
 - [Documentation style](docs/documentation-style.md)

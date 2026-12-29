@@ -1,5 +1,9 @@
 # 0008 — OAuth2 Proxy for browser sign-in
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Problem](#problem) · [Decision](#decision) · [Rules](#rules) · [Reasons](#reasons) · [Alternatives](#alternatives) · [Accepted limits](#accepted-limits) · [Before use on a network](#before-use-on-a-network)
+
 - Status: **accepted** by the owner on 29 December 2026, after the test with a real Entra ID tenant
 - Issue: [#38](https://github.com/mikara89/factory-engineering-lc/issues/38). Evidence: [options for the BFF](../research/bff-options.md)
 - Builds on [0006](0006-monorepo-direction.md) and [0007](0007-sign-in-and-permissions.md)
@@ -12,12 +16,7 @@ The web interface needs a sign-in. Tokens must not be in the browser, and Factor
 
 Use **OAuth2 Proxy** as the BFF, with **Valkey** for its sessions.
 
-```text
-Browser --cookie--> OAuth2 Proxy --access token--> Factory API
-                        |
-                        v
-                     Valkey (sessions)
-```
+![The browser sends only a cookie to OAuth2 Proxy. OAuth2 Proxy sends the access token to the Factory API and keeps its sessions in Valkey.](../diagrams/browser-sign-in.drawio.svg)
 
 - The BFF only signs people in and passes requests on. It has no business features. Factory checks every permission.
 - `apps/bff` then holds configuration, not a program of our own.
