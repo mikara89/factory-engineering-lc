@@ -72,6 +72,22 @@ A failed analysis is tried at most three times. With DeepSeek, each try can cost
 
 To save everything, make a backup of the complete database with `pg_dump`. A restored backup continues waiting and unfinished items.
 
+### Start everything with Aspire
+
+Optional, for local development. Aspire starts PostgreSQL, the API and two workers, and creates the password and the test tokens. It always uses the placeholder. Requires Node.js 24 and Podman 5 or later, and downloads about 600 MB. See [decision 0005](docs/decisions/0005-aspire-for-local-development.md).
+
+```powershell
+npm run build
+cd aspire
+$env:ASPIRE_CONTAINER_RUNTIME = "podman"
+$env:ASPIRE_CLI_TELEMETRY_OPTOUT = "true"   # Aspire sends usage data by default
+npm ci --ignore-scripts
+npm run restore
+npm start
+```
+
+The terminal shows the address of the dashboard, which shows the address of the API. Read a token with `npx aspire secret get Parameters:ana-token`. `npm run check` starts everything, tests it and stops it. Items stay in the Podman volume `factory-aspire`.
+
 ## Develop
 
 ```text
