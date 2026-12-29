@@ -1,0 +1,5 @@
+{
+  "node_version": "24",
+  "graphs": { "discovery": "../graph.mjs:graph" },
+  "auth": { "path": "./auth.mjs:auth", "disable_studio_auth": true }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "factory-phase3-agent-server-trial",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test trial.test.mjs"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.7",
+    "@langchain/langgraph": "1.8.2",
+    "@langchain/langgraph-api": "1.10.3",
+    "@langchain/langgraph-checkpoint": "^1.2.0",
+    "@langchain/langgraph-cli": "1.10.3",
+    "@langchain/langgraph-sdk": "1.18.3",
+    "typescript": "5.9.3"
+  }
+}
