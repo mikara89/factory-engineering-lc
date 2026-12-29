@@ -78,7 +78,7 @@ export class ItemService {
 
   async retry(user: string, id: string): Promise<ItemView> {
     return this.#change(user, id, async (item) => {
-      refuseIf(whyNotRetry(item));
+      refuseIf(whyNotRetry(item, (await this.#progress.read(item.id))?.attempt.status));
       return { kind: "work" };
     });
   }

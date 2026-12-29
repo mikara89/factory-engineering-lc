@@ -10,6 +10,7 @@ import type { Analyst } from "../../discovery/analyst.js";
 import { DiscoveryProgress } from "../../discovery/application/discovery-progress.js";
 import { ItemService } from "../../discovery/application/item-service.js";
 import { ItemWorker } from "../../discovery/application/item-worker.js";
+import { disableTracing } from "../../discovery/tracing.js";
 import { buildApi } from "../http/api.js";
 
 export interface ServiceSettings {
@@ -65,10 +66,4 @@ export async function startService(settings: ServiceSettings): Promise<RunningSe
       await connections.close();
     },
   };
-}
-
-/** Requests can be private. External tracing needs owner approval. */
-function disableTracing(): void {
-  process.env.LANGSMITH_TRACING = "false";
-  process.env.LANGCHAIN_TRACING_V2 = "false";
 }

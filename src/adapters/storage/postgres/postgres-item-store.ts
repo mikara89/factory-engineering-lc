@@ -1,7 +1,7 @@
 import type pg from "pg";
 import type { Item, WorkState } from "../../../discovery/domain/item.js";
 import type { ItemChange, NewItem, UserItems, WorkItems } from "../../../discovery/ports/item-store.js";
-import type { Decision } from "../../../discovery/rules.js";
+import { type Decision, decisionSchema } from "../../../discovery/rules.js";
 import type { PostgresConnections } from "./postgres-connections.js";
 
 /** Adds a job inside the transaction of the client. */
@@ -17,7 +17,7 @@ interface ItemRow {
   cancelled_at: Date | null;
   work: WorkState;
   problem: string | null;
-  decision: Decision | null;
+  decision: unknown;
 }
 
 const SELECT_ITEM = `
@@ -35,7 +35,7 @@ const toItem = (row: ItemRow): Item => ({
   work: row.work,
   ...(row.cancelled_at && { cancelledAt: row.cancelled_at }),
   ...(row.problem && { problem: row.problem }),
-  ...(row.decision && { decision: row.decision }),
+  ...(row.decision !== null && { decision: decisionSchema.parse(row.decision) }),
 });
 
 export class PostgresItemStore implements UserItems, WorkItems {
@@ -52,7 +52,11 @@ export class PostgresItemStore implements UserItems, WorkItems {
       await client.query("INSERT INTO factory.items (id, owner, request) VALUES ($1, $2, $3)", [id, owner, request]);
       await this.#queue.add(id, client);
       const { rows } = await client.query<ItemRow>(`${SELECT_ITEM} WHERE id = $1`, [id]);
-      return rows.map(toItem)[0] as Item;
+      const item = rows.map(toItem)[0];
+      if (!item) {
+        throw new Error("the new item was not saved");
+      }
+      return item;
     });
   }
 

@@ -34,9 +34,9 @@ async function connect(database: string): Promise<pg.Client> {
   return client;
 }
 
-export async function runSql(sql: string, database = "postgres"): Promise<void> {
+export async function runSql(sql: string, database = "postgres"): Promise<pg.QueryResult> {
   const client = await connect(database);
-  await client.query(sql).finally(() => client.end());
+  return client.query(sql).finally(() => client.end());
 }
 
 export function runDatabaseTool(words: string[], input?: Buffer): Promise<Buffer> {
@@ -53,6 +53,7 @@ export function runDatabaseTool(words: string[], input?: Buffer): Promise<Buffer
 /** One process of the service. */
 class TestProcess {
   address = "";
+  output = "";
   readonly #child: ChildProcess;
   readonly #closed: Promise<void>;
 
@@ -75,11 +76,10 @@ class TestProcess {
   }
 
   async isReady(): Promise<this> {
-    let output = "";
     const ready = new Promise<void>((resolve) => {
       const read = (data: Buffer): void => {
-        output += data;
-        const line = /ready \w+ ?(\S*)/.exec(output);
+        this.output += data;
+        const line = /ready \w+ ?(\S*)/.exec(this.output);
         if (line) {
           this.address = line[1] ?? "";
           resolve();
@@ -89,7 +89,7 @@ class TestProcess {
       this.#child.stderr?.on("data", read);
     });
     const stopped = this.#closed.then(() => {
-      throw new Error(`stopped before it was ready:\n${output}`);
+      throw new Error(`stopped before it was ready:\n${this.output}`);
     });
     await Promise.race([ready, stopped]);
     return this;
@@ -149,6 +149,11 @@ export class TestService {
     this.#api = undefined;
     this.#workers = [];
     await Promise.all(processes.map((one) => one?.kill()));
+  }
+
+  /** Everything that the workers printed. */
+  workerOutput(): string {
+    return this.#workers.map((one) => one.output).join("\n");
   }
 
   stoppedProcesses(): number {

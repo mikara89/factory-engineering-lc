@@ -44,8 +44,21 @@ test("a final decision cannot be cancelled, also before a worker applies it", ()
   assert.match(whyNotCancel(item({ decision: decision("decline") })) ?? "", /final/);
 });
 
-test("only failed work can be retried", () => {
-  assert.equal(whyNotRetry(item({ work: "failed" })), undefined);
-  assert.match(whyNotRetry(item({ work: "pending" })) ?? "", /no failed work/);
-  assert.match(whyNotRetry(item({ work: "failed", cancelledAt: new Date(0) })) ?? "", /cancelled/);
+test("everything that is shown as failed can be retried, and nothing else", () => {
+  const analyses: (AnalysisStatus | undefined)[] = [
+    undefined,
+    "interrupted",
+    "waiting-for-decision",
+    "analysis-failed",
+    "approved",
+    "declined",
+  ];
+  for (const work of ["pending", "idle", "failed"] as const) {
+    for (const analysis of analyses) {
+      const given = item({ work });
+      const isFailed = ["failed", "analysis-failed"].includes(statusOf(given, analysis));
+      assert.equal(whyNotRetry(given, analysis) === undefined, isFailed, `${work} ${analysis}`);
+    }
+  }
+  assert.match(whyNotRetry(item({ work: "failed", cancelledAt: new Date(0) }), undefined) ?? "", /cancelled/);
 });

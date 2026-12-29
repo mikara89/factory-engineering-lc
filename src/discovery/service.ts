@@ -9,14 +9,13 @@ import type { Analyst } from "./analyst.js";
 import { type Attempt, readAttempt } from "./attempt.js";
 import { UserError } from "./errors.js";
 import type { Decision } from "./rules.js";
+import { disableTracing } from "./tracing.js";
 import { buildDiscovery, event } from "./workflow.js";
 
 export type { Attempt } from "./attempt.js";
 
 export function openDiscovery(dir: string, analyst: Analyst) {
-  // Requests can be private. External tracing needs owner approval.
-  process.env.LANGSMITH_TRACING = "false";
-  process.env.LANGCHAIN_TRACING_V2 = "false";
+  disableTracing();
   mkdirSync(join(dir, "locks"), { recursive: true });
   const saver = SqliteSaver.fromConnString(join(dir, "discovery.sqlite"));
   const graph = buildDiscovery(analyst, saver);

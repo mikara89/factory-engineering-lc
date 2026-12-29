@@ -54,9 +54,11 @@ export function whyNotCancel(item: Item): string | undefined {
   return hasFinalDecision(item) ? "the item already has a final decision" : undefined;
 }
 
-export function whyNotRetry(item: Item): string | undefined {
+/** Everything that the user sees as failed can be retried. */
+export function whyNotRetry(item: Item, analysis: AnalysisStatus | undefined): string | undefined {
   if (item.cancelledAt) {
     return "the item is cancelled";
   }
-  return item.work === "failed" ? undefined : "there is no failed work to retry";
+  const status = statusOf(item, analysis);
+  return status === "failed" || status === "analysis-failed" ? undefined : "there is no failed work to retry";
 }

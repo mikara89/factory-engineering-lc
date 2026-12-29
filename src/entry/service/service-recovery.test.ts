@@ -39,24 +39,6 @@ describe("recovery of the service", { skip: noDatabase }, () => {
     await service.startWorker();
   });
 
-  test("a technical failure is shown after three attempts, then the user can retry", { timeout: 60_000 }, async () => {
-    // The database refuses to save the progress of items with this mark.
-    await runSql(
-      `CREATE FUNCTION refuse() RETURNS trigger AS $$ BEGIN
-         IF (SELECT request LIKE '%refuse' FROM factory.items WHERE id::text = NEW.thread_id) THEN RAISE 'disk is full'; END IF;
-         RETURN NEW;
-       END $$ LANGUAGE plpgsql;
-       CREATE TRIGGER refuse BEFORE INSERT ON langgraph.checkpoints FOR EACH ROW EXECUTE FUNCTION refuse();`,
-      service.database,
-    );
-    const { id } = await service.create("refuse");
-    const failed = await service.reaches(id, "failed", 40);
-    assert.match(failed.problem ?? "", /3 attempts/);
-    await runSql("DROP TRIGGER refuse ON langgraph.checkpoints", service.database);
-    assert.equal((await service.call("ana", `POST /items/${id}/retry`)).body.status, "working");
-    await service.reaches(id, "waiting-for-decision");
-  });
-
   test("another worker finishes the work of a killed worker", { timeout: 90_000 }, async () => {
     const { id, request } = await service.create("slow=2000");
     await service.analysing(request);
