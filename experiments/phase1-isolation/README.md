@@ -1,4 +1,8 @@
-# Phase 1 — Issue #8: isolated coding execution and trustworthy evidence
+# Phase 1 — Issue [#8](https://github.com/mikara89/factory-engineering-lc/issues/8): isolated coding execution and trustworthy evidence
+
+[Docs index](../../docs/README.md) › Experiments
+
+**On this page:** [Goal](#goal) · [Reproduce](#reproduce) · [Design](#design) · [Results](#results) · [Options](#options) · [What Podman provides and what Factory must own](#what-podman-provides-and-what-factory-must-own) · [Not proven](#not-proven) · [Recommendation for issue #9](#recommendation-for-issue-9)
 
 ## Goal
 
@@ -87,6 +91,6 @@ Sources, checked 28 December 2026: [Node.js permissions](https://nodejs.org/api/
 - **Native Linux and other engines.** Only Podman on Windows is tested.
 - **Project types.** Only a JavaScript repository with one file is tested.
 
-## Recommendation for issue #9
+## Recommendation for issue [#9](https://github.com/mikara89/factory-engineering-lc/issues/9)
 
 Use Podman with one disposable container per job for local Delivery. Design the model gateway and close the `/mnt/c` mount before a real coding agent runs. Discovery does not run code and does not depend on these items.

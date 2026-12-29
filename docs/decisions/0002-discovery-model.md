@@ -1,5 +1,9 @@
 # 0002 — DeepSeek as the first Discovery model
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Decision](#decision) · [Evidence](#evidence) · [Observations](#observations) · [Update: separate proposal forms, 28 December 2026](#update-separate-proposal-forms-28-december-2026) · [Data handling](#data-handling) · [Not verified](#not-verified) · [Alternatives](#alternatives) · [Sources](#sources)
+
 - Status: **accepted** by the owner on 28 December 2026 for test requests only
 - Builds on [0001](0001-minimum-stack.md)
 

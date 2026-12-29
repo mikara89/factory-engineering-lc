@@ -1,5 +1,9 @@
 # Phase 3 — Options for the BFF
 
+[Docs index](../README.md) › Research
+
+**On this page:** [Recommendation](#recommendation) · [Which features belong in the BFF](#which-features-belong-in-the-bff) · [Results](#results) · [Findings](#findings) · [Test with a real Entra ID tenant](#test-with-a-real-entra-id-tenant) · [Cost](#cost) · [Remaining work](#remaining-work) · [Not tested](#not-tested)
+
 - Question: what is the simplest secure BFF for Factory: OAuth2 Proxy, or Express with `express-openid-connect`?
 - Issue: [#38](https://github.com/mikara89/factory-engineering-lc/issues/38). Code and evidence: [experiments/phase3-bff](../../experiments/phase3-bff/)
 - Date: 29 December 2026
@@ -35,7 +39,7 @@ No planned feature needs a web server today. If one does later, a web server can
 
 Each candidate ran against the same Factory service with its unchanged Entra ID adapter.
 
-| Check of issue #38 | OAuth2 Proxy | Express with our session store |
+| Check of issue [#38](https://github.com/mikara89/factory-engineering-lc/issues/38) | OAuth2 Proxy | Express with our session store |
 | --- | --- | --- |
 | Opaque cookie with Secure, HttpOnly, SameSite. No tokens in the browser or logs | Pass | Pass |
 | Only the access token of the user reaches Factory, only on allowed routes. Credentials from the browser are ignored | Pass | Pass |
@@ -98,7 +102,7 @@ Setup time was not measured. The candidates were built one after the other, so a
 
 | Task | Reason |
 | --- | --- |
-| Keep the JSON rule of Factory | Done in #44. It closes finding 1 for all routes, as long as Factory allows no other origin. |
+| Keep the JSON rule of Factory | Done in [#44](https://github.com/mikara89/factory-engineering-lc/pull/44). It closes finding 1 for all routes, as long as Factory allows no other origin. |
 | Set the refresh time | It must be clearly shorter than the token lifetime, which was 69 to 81 minutes in our tenant |
 | Protect and back up the session store | It holds refresh tokens |
 | Build the sign-out at the identity provider | Only the session of the BFF was tested |

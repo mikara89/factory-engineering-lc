@@ -1,5 +1,7 @@
 # BFF trial
 
+[Docs index](../../docs/README.md) › Experiments
+
 Code and evidence for [issue #38](https://github.com/mikara89/factory-engineering-lc/issues/38). Results and recommendation: [docs/research/bff-options.md](../../docs/research/bff-options.md).
 
 | Path | Content |

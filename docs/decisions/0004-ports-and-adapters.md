@@ -1,5 +1,9 @@
 # 0004 — Ports and adapters for external systems
 
+[Docs index](../README.md) › Decisions
+
+**On this page:** [Problem](#problem) · [Decision](#decision) · [Folders show the intent](#folders-show-the-intent) · [Workflow and agents](#workflow-and-agents) · [Ports](#ports) · [Rules](#rules) · [What does not get a port](#what-does-not-get-a-port) · [Alternatives](#alternatives) · [Cost and risk](#cost-and-risk) · [Introduction](#introduction)
+
 - Status: **accepted** by the owner on 29 December 2026. Updated the same day: `workflow/` and `agents/` are separate folders in a feature, and the code is in `packages/` and `apps/` ([0006](0006-monorepo-direction.md)).
 - Builds on [0001](0001-minimum-stack.md) and [0003](0003-production-host.md)
 
@@ -11,15 +15,7 @@ Factory will work with several AI providers, repository hosts, CI systems and wo
 
 Use ports and adapters. A **port** is a small interface in the words of Factory. An **adapter** implements it for one product.
 
-```text
- HTTP API, command line          (start the work)
-            |
-            v
-      Application  ----->  Ports  <-----  Adapters: DeepSeek, GitHub, ...
-            |
-            v
-       Domain rules
-```
+![The application uses ports, and adapters implement them. All dependencies point to the domain rules.](../diagrams/ports-and-adapters.drawio.svg)
 
 Dependencies point to the domain. The domain does not know that adapters exist. One start file selects the adapters and connects them.
 
@@ -125,5 +121,5 @@ PostgreSQL is also selected. The application still uses two small interfaces for
 ## Introduction
 
 1. Turn on the import rule for the present folders.
-2. Put the service code in the new folders in its first pull request (#27). Move the older code in a separate change. Behavior does not change.
+2. Put the service code in the new folders in its first pull request ([#27](https://github.com/mikara89/factory-engineering-lc/pull/27)). Move the older code in a separate change. Behavior does not change.
 3. Add the repository and CI ports with the first Delivery slice.

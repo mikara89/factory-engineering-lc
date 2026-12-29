@@ -1,4 +1,8 @@
-# Phase 1 — Issue #5: TypeScript and LangChain stack spike
+# Phase 1 — Issue [#5](https://github.com/mikara89/factory-engineering-lc/issues/5): TypeScript and LangChain stack spike
+
+[Docs index](../../docs/README.md) › Experiments
+
+**On this page:** [Goal](#goal) · [Versions tested](#versions-tested) · [Reproduce](#reproduce) · [Evidence](#evidence) · [Decision and limits](#decision-and-limits)
 
 ## Goal
 
@@ -63,4 +67,4 @@ Existing npm registry manifests and package tarballs were copied read-only into 
 
 ## Decision and limits
 
-The exact tested stack is compatible for this small deterministic workflow. TypeScript 7 does not need a fallback. A clean online install, Linux CI, dependency security review, live model integration (if approved) and later persistence/isolation/safety experiments have not been proved. The final technology decision remains with issue #9 after the other Phase 1 experiments.
+The exact tested stack is compatible for this small deterministic workflow. TypeScript 7 does not need a fallback. A clean online install, Linux CI, dependency security review, live model integration (if approved) and later persistence/isolation/safety experiments have not been proved. The final technology decision remains with issue [#9](https://github.com/mikara89/factory-engineering-lc/issues/9) after the other Phase 1 experiments.

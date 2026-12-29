@@ -1,5 +1,7 @@
 # TypeScript style
 
+[Docs index](README.md)
+
 Goal: a new developer can explain a function after one reading.
 
 Base: the [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) by Google, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The rules below are ours and have priority. Biome formats the code.

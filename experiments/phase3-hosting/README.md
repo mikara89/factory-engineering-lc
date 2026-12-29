@@ -1,4 +1,8 @@
-# Phase 3 — Issue #13: hosting experiment
+# Phase 3 — Issue [#13](https://github.com/mikara89/factory-engineering-lc/issues/13): hosting experiment
+
+[Docs index](../../docs/README.md) › Experiments
+
+**On this page:** [Recommendation](#recommendation) · [What we tested](#what-we-tested) · [Findings](#findings) · [Effort](#effort) · [Not tested](#not-tested) · [Acceptance criteria of #13](#acceptance-criteria-of-13) · [Open decisions](#open-decisions) · [Reproduce](#reproduce)
 
 - Issue: [#13](https://github.com/mikara89/factory-engineering-lc/issues/13)
 - Question: which host can run Factory for several users, with long work, in production?
@@ -72,7 +76,7 @@ Recovery times include 3 seconds of simulated coding. They depend on settings: w
 
 - **The server must set the name of the approver** from the signed-in user. The workflow trusts the name that it receives.
 - **Recovery repeats the interrupted step.** With a real coding agent, this means paying for that step again.
-- **Cancel stops the workflow, not the worker call.** The role interface from experiment #7 has no cancel signal. Real agents need one.
+- **Cancel stops the workflow, not the worker call.** The role interface from experiment [#7](https://github.com/mikara89/factory-engineering-lc/issues/7) has no cancel signal. Real agents need one.
 
 ## Effort
 
@@ -93,7 +97,7 @@ The simple service and DBOS share 69 lines, counted in both. These numbers cover
 - Skein.js with Studio.
 - Real coding agents in isolated containers.
 
-## Acceptance criteria of #13
+## Acceptance criteria of [#13](https://github.com/mikara89/factory-engineering-lc/issues/13)
 
 | Criterion | Status |
 | --- | --- |

@@ -1,5 +1,9 @@
 # Agent Server trial
 
+[Docs index](../../docs/README.md) › Experiments
+
+**On this page:** [Result](#result) · [What the strict setup needs](#what-the-strict-setup-needs) · [Recommendation](#recommendation) · [Not verified](#not-verified) · [Notes](#notes) · [Run](#run)
+
 Question: do the approval rules of Factory hold when the Discovery workflow runs on the LangChain Agent Server?
 
 Date: 29 December 2026. Versions: `@langchain/langgraph-api` 1.10.3, `@langchain/langgraph-cli` 1.10.3, LangGraph 1.8.2.
