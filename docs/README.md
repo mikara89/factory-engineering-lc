@@ -67,6 +67,7 @@ Every documentation page of Factory. New here? Read them in this order:
 | [Hosting options](research/hosting-options.md) | Ways to run Factory in production |
 | [Aspire trial](research/aspire-trial.md) | Aspire for local development |
 | [BFF options](research/bff-options.md) | Browser sign-in |
+| [First real task](research/first-real-task.md) | Discovery with a real request and a real model |
 
 ## Experiments
 
