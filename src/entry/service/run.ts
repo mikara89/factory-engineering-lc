@@ -1,8 +1,9 @@
 import { UserError } from "../../discovery/domain/errors.js";
 import type { Analyst } from "../../discovery/ports/analyst.js";
+import { readCertificate } from "./certificate.js";
 import { readPort } from "./port.js";
 import { selectApiAccess } from "./select-sign-in.js";
-import { type RunningService, startService } from "./service.js";
+import { type RunningService, type ServiceSettings, startService } from "./service.js";
 
 const ROLES = ["api", "worker", "all"];
 
@@ -17,11 +18,15 @@ export async function runService(role: string, selectAnalyst: () => Promise<Anal
   }
   const service = await startService({
     databaseUrl,
-    ...(role !== "worker" && { api: { ...selectApiAccess(process.env), port: readPort(process.env.FACTORY_PORT) } }),
+    ...(role !== "worker" && { api: readApiSettings(process.env) }),
     ...(role !== "api" && { analyst: await selectAnalyst() }),
   });
   stopOnSignal(service);
   console.log(["ready", role, service.address].filter(Boolean).join(" "));
+}
+
+function readApiSettings(env: NodeJS.ProcessEnv): NonNullable<ServiceSettings["api"]> {
+  return { ...selectApiAccess(env), port: readPort(env.FACTORY_PORT), certificate: readCertificate(env) };
 }
 
 function stopOnSignal(service: RunningService): void {

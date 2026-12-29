@@ -1,8 +1,10 @@
 // Runs the AppHost and checks that Factory keeps its behaviour under Aspire. Usage: npm run check
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { get } from "node:https";
 import { setTimeout as sleep } from "node:timers/promises";
 
+const ADDRESS = "https://factory.dev.localhost:7443";
 const CLI = "node_modules/@microsoft/aspire-cli/bin/aspire.js";
 const env = { ...process.env, ASPIRE_CONTAINER_RUNTIME: "podman", ASPIRE_CLI_TELEMETRY_OPTOUT: "true" };
 const aspire = (...args) =>
@@ -23,12 +25,26 @@ function start() {
   aspire("wait", "factory-worker-2", "--timeout", "30");
 }
 
+/** Node.js does not find the name on every computer, so this connects directly. The certificate must fit the name. */
+function openAddress() {
+  return new Promise((resolve, reject) => {
+    const lookup = (_name, options, done) =>
+      options.all ? done(null, [{ address: "127.0.0.1", family: 4 }]) : done(null, "127.0.0.1", 4);
+    get(`${ADDRESS}/health`, { lookup }, (response) => {
+      response.resume();
+      resolve(response.statusCode);
+    }).on("error", reject);
+  });
+}
+
 function client(token) {
-  const url = find("factory-api").urls[0].url;
+  const url = ADDRESS.replace("factory.dev.localhost", "localhost");
   return async (method, path, body) => {
     const response = await fetch(url + path, {
       method,
       headers: {
+        // The address stays the same after a restart, but old connections do not work.
+        connection: "close",
         ...(token && { authorization: `Bearer ${token}` }),
         ...(body && { "content-type": "application/json" }),
       },
@@ -60,6 +76,10 @@ async function create(call, request) {
 }
 
 async function beforeRestart() {
+  assert.equal(await openAddress(), 200);
+  assert.ok(find("factory-api").urls.some(({ url }) => url.startsWith(ADDRESS)));
+  passed("the API uses HTTPS, and the certificate is trusted for its address");
+
   const ana = client(secret("ana-token"));
   const ben = client(secret("ben-token"));
   assert.equal((await client()("GET", "/items")).status, 401);

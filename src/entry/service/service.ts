@@ -11,12 +11,13 @@ import { ItemWorker } from "../../discovery/application/item-worker.js";
 import type { Analyst } from "../../discovery/ports/analyst.js";
 import { disableTracing } from "../disable-tracing.js";
 import { buildApi } from "../http/api.js";
+import type { Certificate } from "./certificate.js";
 import type { ApiAccess } from "./select-sign-in.js";
 
 export interface ServiceSettings {
   readonly databaseUrl: string;
   /** Present when this process serves the API. */
-  readonly api?: ApiAccess & { readonly port: number };
+  readonly api?: ApiAccess & { readonly port: number; readonly certificate?: Certificate | undefined };
   /** Present when this process does the background work. The API needs no model and no key. */
   readonly analyst?: Analyst;
 }
@@ -54,7 +55,8 @@ export async function startService(settings: ServiceSettings): Promise<RunningSe
     });
   }
   const checkHealth = () => connections.shared.query("SELECT 1");
-  const api = access && buildApi({ items: new ItemService(store, progress), signIn: access.signIn, checkHealth });
+  const items = new ItemService(store, progress);
+  const api = access && buildApi({ items, signIn: access.signIn, certificate: access.certificate, checkHealth });
   const address = access && (await api?.listen({ host: access.host, port: access.port }));
   return {
     ...(address && { address }),

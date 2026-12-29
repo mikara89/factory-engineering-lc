@@ -52,7 +52,7 @@ $env:FACTORY_TEST_USERS = "ana:<token>,ben:<token>"
 node dist/entry/service/main.js
 ```
 
-`node dist/entry/service/main.js api` and `node dist/entry/service/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000. Only the worker needs the model settings.
+`node dist/entry/service/main.js api` and `node dist/entry/service/main.js worker` run the two parts as separate processes. Start more workers when needed. `FACTORY_PORT` changes the port from 3000. To use HTTPS, set `FACTORY_TLS_CERT_FILE` and `FACTORY_TLS_KEY_FILE` to files in PEM format. Only the worker needs the model settings.
 
 To stop a process, send SIGTERM or press Ctrl+C. It takes no new work and lets a running analysis finish. This can take 130 seconds, so give a container at least that time before it is killed. Each process can open about 30 database connections.
 
@@ -91,7 +91,7 @@ Then start the service with these variables instead of `FACTORY_TEST_USERS`:
 | `FACTORY_ENTRA_CLIENT_IDS` | Client IDs of the applications that may call the API, separated by commas |
 | `FACTORY_HOST` | Optional. Address on which the API accepts connections. The default is `127.0.0.1`. |
 
-The service uses HTTP. Before you use it on a network, put a proxy with TLS in front of it.
+The service uses HTTP by default. Before you use it on a network, put a proxy with TLS in front of it. The service reads its own certificate only at start, so it does not notice a renewed one.
 
 ### Start everything with Aspire
 
@@ -107,7 +107,11 @@ npm run restore
 npm start
 ```
 
-The terminal shows the address of the dashboard, which shows the address of the API. Read a token with `npx aspire secret get Parameters:ana-token`. `npm run check` starts everything, tests it and stops it. Items stay in the Podman volume `factory-aspire`.
+The API has the address `https://factory.dev.localhost:7443`. Browsers find this name without a change to the computer. PowerShell and Node.js may not find it. Use `https://localhost:7443` there. Node.js also needs the option `--use-system-ca` to trust the certificate. Only one copy can run at a time, because the port is fixed.
+
+Aspire creates the certificate for this computer. When it has expired, run `npx aspire certs trust`.
+
+The terminal shows the address of the dashboard. Read a token with `npx aspire secret get Parameters:ana-token`. `npm run check` starts everything, tests it and stops it. Items stay in the Podman volume `factory-aspire`.
 
 ## Develop
 

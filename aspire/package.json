@@ -9,7 +9,7 @@
   "scripts": {
     "restore": "aspire restore --non-interactive",
     "start": "aspire run",
-    "check": "tsc -p tsconfig.apphost.json --noEmit && node check.mjs"
+    "check": "tsc -p tsconfig.apphost.json --noEmit && node --use-system-ca check.mjs"
   },
   "dependencies": {
     "vscode-jsonrpc": "8.2.1"
