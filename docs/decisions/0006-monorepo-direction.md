@@ -72,7 +72,7 @@ docs/
 ## Open decisions
 
 - Framework for the web application
-- BFF as its own application, or as a part of the web application
+- BFF as its own application, or as a part of the web application. [0008](0008-browser-sign-in.md) proposes OAuth2 Proxy with its configuration in `apps/bff`.
 
 ## Sources
 

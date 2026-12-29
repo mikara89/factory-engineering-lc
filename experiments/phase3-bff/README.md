@@ -10,6 +10,7 @@ Code and evidence for [issue #38](https://github.com/mikara89/factory-engineerin
 | `provider.mjs` | A local identity provider in the form of Entra ID. It signs users in without a password. |
 | `recorder.mjs` | Stands between the BFF and Factory, and records what reaches the API |
 | `trial.mjs`, `browser.mjs` | The shared checks, and attacks from other pages in a real browser |
+| `real-tenant.mjs` | OAuth2 Proxy with a real Entra ID tenant. A person signs in. |
 | `evidence/` | Results of the runs on 29 December 2026 |
 
 Factory runs with its real Entra ID adapter, without changes. All users, keys and secrets are created for one run.
@@ -35,3 +36,13 @@ node browser.mjs oauth2-proxy
 ```
 
 `REQUIRE_JSON=1` adds the proposed rule for Factory. `BROWSER` sets the path of another Chromium browser.
+
+## Run with a real Entra ID tenant
+
+Needs the registration of the Factory API from the [main README](../../README.md#sign-in-with-microsoft-entra-id), and a second one for the web application:
+
+1. Register an application for one tenant, with the platform "Web" and the redirect address `http://localhost:4180/oauth2/callback`.
+2. Give it the delegated permission `access_as_user` of the Factory API.
+3. Create a client secret with a short life. Save only its value in a file outside the repository.
+
+Set `TENANT_ID`, `API_ID`, `WEB_CLIENT_ID`, `WEB_SECRET_FILE` and `OAUTH2_PROXY`. Then run `node real-tenant.mjs --dry-run`, which stops at the sign-in page. Without the option, a person signs in within 15 minutes, and the checks follow. It uses the ports 4180, 4610, 4612, 55443 and 56380. The results have no names, IDs or tokens.

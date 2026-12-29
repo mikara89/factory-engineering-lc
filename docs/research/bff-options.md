@@ -3,7 +3,7 @@
 - Question: what is the simplest secure BFF for Factory: OAuth2 Proxy, or Express with `express-openid-connect`?
 - Issue: [#38](https://github.com/mikara89/factory-engineering-lc/issues/38). Code and evidence: [experiments/phase3-bff](../../experiments/phase3-bff/)
 - Date: 29 December 2026
-- Status: local trial complete. The owner accepts OAuth2 Proxy as the direction. **Not tested with a real Entra ID tenant.** The decision record follows after that test.
+- Status: complete. OAuth2 Proxy also passed a test with a real Entra ID tenant. The decision is in [0008](../decisions/0008-browser-sign-in.md).
 
 ## Recommendation
 
@@ -12,8 +12,6 @@
 - With this rule, no attack from another page succeeded in a real browser.
 - It needs 48 lines of configuration. The Express candidate needs 193 lines of our own security code.
 - The price is one more program, one more service for sessions (Valkey or Redis), and configuration that its authors still call alpha.
-
-Before adoption, test it with the real tenant.
 
 **Choose Express instead** when the web interface needs a lot of its own server code, or when a second store besides PostgreSQL is not acceptable. It passed every check, but we would then maintain session handling ourselves.
 
@@ -67,6 +65,18 @@ In numbers: OAuth2 Proxy passed 23 of 26 checks and Express 26 of 26. Two of the
 4. **The access token in the `Authorization` header needs the alpha configuration** of OAuth2 Proxy. The stable settings send the ID token there, which Factory refuses correctly.
 5. **OAuth2 Proxy sends its session cookie to Factory** by default. The trial configuration removes it.
 
+## Test with a real Entra ID tenant
+
+On 29 December 2026, with OAuth2 Proxy only, one person and the placeholder analyst. A person signed in, then [real-tenant.mjs](../../experiments/phase3-bff/real-tenant.mjs) ran 11 checks in that browser. All passed.
+
+- Factory accepted the access token: right API, application, scope and role. It was valid for 69 minutes.
+- An approval recorded the name and the ID of the person.
+- A refresh gave a new token for the same person. 20 parallel requests at refresh time all succeeded, with one token.
+- The session continued after a restart of the proxy. After the sign-out, a copy of the old cookie did not work.
+- The cookie, and the logs of the proxy, contained no token.
+
+This test used `http://localhost`, and refreshed after 15 seconds instead of after the real lifetime of a token.
+
 ## Cost
 
 | | OAuth2 Proxy 7.15.6 | Express 5.3.0, `express-openid-connect` 3.4.1 |
@@ -88,22 +98,19 @@ Setup time was not measured. The candidates were built one after the other, so a
 
 | Task | Reason |
 | --- | --- |
-| Test with the real Entra ID tenant | Claims, scopes and refresh can differ from the local provider. Needs a client registration with a secret and a redirect address. |
 | Keep the JSON rule of Factory | Done in #44. It closes finding 1 for all routes, as long as Factory allows no other origin. |
-| Set the refresh time | It must be clearly shorter than the token lifetime, which was 70 to 81 minutes in our tenant |
+| Set the refresh time | It must be clearly shorter than the token lifetime, which was 69 to 81 minutes in our tenant |
 | Protect and back up the session store | It holds refresh tokens |
 | Build the sign-out at the identity provider | Only the session of the BFF was tested |
 | Fix the version, and run this trial before each update | Alpha configuration |
 
 ## Not tested
 
-- A real identity provider, a real network and other browsers
+- A real network, other browsers, and an `https` address with the real tenant
+- With the real tenant: a second person, a person without the role, a refused refresh, and the expiry of the client secret
+- That a person gets the same Factory ID through the web application and through another registered application
 - Linux and macOS
 - Limits of requests, load, and monitoring
 - Keycloak. The issue names it as an example. Its address format does not fit the unchanged adapter, so the trial uses the `oidc-provider` library.
 - OAuth2 Proxy serving files itself. This did not work on Windows in our setup, and we did not find out why.
 - Backstage, which the issue excludes
-
-## Open decision for the owner
-
-- May the trial be repeated with the real tenant? It needs a new app registration with a secret.
