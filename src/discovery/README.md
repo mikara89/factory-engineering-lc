@@ -13,18 +13,18 @@ Discovery turns a request into approved requirements, or into a decision not to 
 
 ## Where to find it
 
-| Question | Folder | Start reading |
-| --- | --- | --- |
-| What is allowed? | `domain/` | `item.ts`, `decision.ts` |
-| What can a user do? | `application/` | `item-service.ts` |
-| Who does the work in the background? | `application/` | `item-worker.ts` |
-| Which step comes next, and where does the work wait? | `workflow/` | `workflow.ts` |
-| What do we ask the AI? | `agents/` | `analyst-agent.ts` |
-| What does Discovery need from outside? | `ports/` | `language-model.ts`, `item-store.ts` |
+| Question                                             | Folder         | Start reading                        |
+| ---------------------------------------------------- | -------------- | ------------------------------------ |
+| What is allowed?                                     | `domain/`      | `item.ts`, `decision.ts`             |
+| What can a user do?                                  | `application/` | `item-service.ts`                    |
+| Who does the work in the background?                 | `application/` | `item-worker.ts`                     |
+| Which step comes next, and where does the work wait? | `workflow/`    | `workflow.ts`                        |
+| What do we ask the AI?                               | `agents/`      | `analyst-agent.ts`                   |
+| What does Discovery need from outside?               | `ports/`       | `language-model.ts`, `item-store.ts` |
 
 The products behind the ports are in `src/adapters/`. The start files in `src/entry/` connect everything.
 
 ## Good to know
 
-- **Item and attempt:** both are one request and its work. The service stores an *item* in PostgreSQL. The command-line app and the workflow use the name *attempt*. We plan to use one word.
+- **Item and attempt:** both are one request and its work. The service stores an _item_ in PostgreSQL. The command-line app and the workflow use the name _attempt_. We plan to use one word.
 - The names of the steps in `workflow.ts` are part of the saved data. Do not change them.
